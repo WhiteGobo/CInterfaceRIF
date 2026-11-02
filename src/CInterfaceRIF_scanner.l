@@ -12,7 +12,7 @@ char* gen_string(const char*, size_t len);
 
 float [0-9]*[.][0-9]+
 floatlike [0-9]+[.]
-digit [0-9]
+digit [0-9]+
 whitespace [ \t\n]+
 
 irirefval [^\x00-\x20<>"{}|^`\\]+
