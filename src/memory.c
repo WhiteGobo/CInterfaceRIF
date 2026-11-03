@@ -24,12 +24,24 @@ Document* Document_new(Group* group){
 	ret->meta = Meta_new();
 	return ret;
 }
+void free_Document(Document* x){
+	if(x == NULL) return;
+	free_Meta(x->meta);
+	free_Group(x->group);
+	free(x);
+}
 
 Group* Group_new(Clauselist* sentences){
 	Group* ret = malloc(sizeof(Group));
 	ret->clauselist = sentences;
 	ret->meta = Meta_new();
 	return ret;
+}
+void free_Group(Group* x){
+	if (x == NULL) return;
+	free_Clauselist(x->clauselist);
+	free_Meta(x->meta);
+	free(x);
 }
 
 Clause* Group_to_Clause(Group* group){
@@ -136,6 +148,64 @@ Clause* Clause_new_horn_implies(Formula* action, Formula* condition){
 	return ret;
 }
 
+void free_Clause(Clause* x){
+	if (x == NULL) return;
+	switch(x->type){
+		case CLAUSE_GROUP:
+			free_Group(x->group);
+			break;
+		case CLAUSE_ATOM:
+			free_Atom(x->atom);
+			break;
+		case CLAUSE_FRAME:
+			free_Frame(x->frame);
+			break;
+		case CLAUSE_FORALL:
+			free_Forall(x->forall);
+			break;
+		case CLAUSE_DO:
+			free_Do(x->do_);
+			break;
+		case CLAUSE_HORN_CLAUSE:
+			free_HornClause(x->horn_clause);
+			break;
+		case CLAUSE_IMPLIES:
+			free_Implies(x->implies);
+			break;
+	}
+	free(x);
+}
+
+void free_Do(Do* x){
+	if(x == NULL) return;
+	free_Varassignlist(x->varassignlist);
+	free_Actionlist(x->actionlist);
+	free_Meta(x->meta);
+	free(x);
+}
+void free_Forall(Forall* x){
+	if(x == NULL) return;
+	free_Varlist(x->varlist);
+	free_Formulalist(x->formulalist);
+	free_Clause(x->clause);
+	free_Meta(x->meta);
+	free(x);
+}
+void free_HornClause(HornClause* x){
+	if(x == NULL) return;
+	free_Formula(x->condition);
+	free_Formula(x->action);
+	free_Meta(x->meta);
+	free(x);
+}
+void free_Implies(Implies* x){
+	if(x == NULL) return;
+	free_Formula(x->trigger);
+	free_Clause(x->action);
+	free_Meta(x->meta);
+	free(x);
+}
+
 Clauselist* Clauselist_insert(Clauselist* rest, Clause* first){
 	if(first == NULL){
 		fprintf(stderr, "Termlist_insert called with NULL\n");
@@ -150,6 +220,18 @@ Clauselist* Clauselist_insert(Clauselist* rest, Clause* first){
 	ret->rest = rest;
 	ret->meta = Meta_new();
 	return ret;
+}
+
+
+void free_Clauselist(Clauselist* x){
+	Clauselist* rest;
+	while(x != NULL){
+		rest = x->rest;
+		free_Clause(x->first);
+		free_Meta(x->meta);
+		free(x);
+		x = rest;
+	}
 }
 
 
@@ -186,6 +268,31 @@ Varassignlist* Varassignlist_insert(Varassignlist* rest, Varassign* first){
 	ret->rest = rest;
 	ret->meta = Meta_new();
 	return ret;
+}
+void free_Varassignlist(Varassignlist* x){
+	Varassignlist* rest;
+	while(x != NULL){
+		rest = x->rest;
+		free_Varassign(x->first);
+		free_Meta(x->meta);
+		free(x);
+		x = rest;
+	}
+}
+void free_Varassign(Varassign* x){
+	if(x == NULL) return;
+	switch(x->type){
+		case VARASSIGN_CREATE:
+			free_Meta(x->new);
+			break;
+		case VARASSIGN_RETRIEVE:
+			free_Frame(x->frame);
+			break;
+	}
+	free_Var(x->var);
+	free_Meta(x->meta_first);
+	free_Meta(x->meta_second);
+	free(x);
 }
 
 Termlist* Termlist_new(){
@@ -239,11 +346,22 @@ Actionlist* Actionlist_insert(Actionlist* rest, Action* first){
 	ret->meta = Meta_new();
 	return ret;
 }
+void free_Actionlist(Actionlist* x){
+	Actionlist* rest;
+	while(x != NULL){
+		rest = x->rest;
+		free_Action(x->first);
+		free_Meta(x->meta);
+		free(x);
+		x = rest;
+	}
+}
 
 Action* Action_new_assert_atom(Atom* atom){
 	Action* ret = malloc(sizeof(Action));
 	ret->type = ACTION_ASSERT;
 	ret->assert = Assert_new_atom(atom);
+	ret->meta = Meta_new();
 	return ret;
 }
 
@@ -259,6 +377,7 @@ Action* Action_new_assert_frame(Frame* frame){
 	Action* ret = malloc(sizeof(Action));
 	ret->type = ACTION_ASSERT;
 	ret->assert = Assert_new_frame(frame);
+	ret->meta = Meta_new();
 	return ret;
 }
 
@@ -274,6 +393,7 @@ Action* Action_new_assert_member(Member* member){
 	Action* ret = malloc(sizeof(Action));
 	ret->type = ACTION_ASSERT;
 	ret->assert = Assert_new_member(member);
+	ret->meta = Meta_new();
 	return ret;
 }
 
@@ -285,10 +405,28 @@ Assert* Assert_new_member(Member* member){
 	return ret;
 }
 
+void free_Assert(Assert* x){
+	if(x == NULL) return;
+	switch(x->type){
+		case ASSERT_ATOM:
+			free_Atom(x->atom);
+			break;
+		case ASSERT_FRAME:
+			free_Frame(x->frame);
+			break;
+		case ASSERT_MEMBER:
+			free_Member(x->member);
+			break;
+	}
+	free_Meta(x->meta);
+	free(x);
+}
+
 Action* Action_new_retract_atom(Atom* atom){
 	Action* ret = malloc(sizeof(Action));
 	ret->type = ACTION_RETRACT;
 	ret->retract = Retract_new_atom(atom);
+	ret->meta = Meta_new();
 	return ret;
 }
 
@@ -304,6 +442,7 @@ Action* Action_new_retract_frame(Frame* frame){
 	Action* ret = malloc(sizeof(Action));
 	ret->type = ACTION_RETRACT;
 	ret->retract = Retract_new_frame(frame);
+	ret->meta = Meta_new();
 	return ret;
 }
 
@@ -319,6 +458,7 @@ Action* Action_new_retract_object(Term* object){
 	Action* ret = malloc(sizeof(Action));
 	ret->type = ACTION_RETRACT;
 	ret->retract = Retract_new_object(object);
+	ret->meta = Meta_new();
 	return ret;
 }
 Retract* Retract_new_object(Term* object){
@@ -333,6 +473,7 @@ Action* Action_new_retract_object_property(Term* object, Term* property){
 	Action* ret = malloc(sizeof(Action));
 	ret->type = ACTION_RETRACT;
 	ret->retract = Retract_new_object_property(object, property);
+	ret->meta = Meta_new();
 	return ret;
 }
 
@@ -343,6 +484,25 @@ Retract* Retract_new_object_property(Term* object, Term* property){
 	ret->meta = Meta_new();
 	return ret;
 }
+void free_Retract(Retract* x){
+	if (x == NULL) return;
+	switch(x->type){
+		case RETRACT_ATOM:
+			free_Atom(x->atom);
+			break;
+		case RETRACT_FRAME:
+			free_Frame(x->frame);
+			break;
+		case RETRACT_OBJECT:
+			free_Term(x->object);
+			break;
+		case RETRACT_OBJECT_PROPERTY:
+			free_Termdublette(x->object_property);
+			break;
+	}
+	free_Meta(x->meta);
+	free(x);
+}
 
 Termdublette* Termdublette_new(Term* object, Term* property){
 	Termdublette* ret = malloc(sizeof(Termdublette));
@@ -352,13 +512,23 @@ Termdublette* Termdublette_new(Term* object, Term* property){
 	ret->meta_second = Meta_new();
 	return ret;
 }
+void free_Termdublette(Termdublette* x){
+	if(x == NULL) return;
+	free_Term(x->object);
+	free_Term(x->property);
+	free_Meta(x->meta);
+	free_Meta(x->meta_second);
+	free(x);
+}
 
 Action* Action_new_modify_frame(Frame* frame){
 	Action* ret = malloc(sizeof(Action));
 	ret->type = ACTION_MODIFY;
 	ret->modify = Modify_new_frame(frame);
+	ret->meta = Meta_new();
 	return ret;
 }
+
 
 Modify* Modify_new_frame(Frame* frame){
 	Modify* ret= malloc(sizeof(Modify));
@@ -366,12 +536,38 @@ Modify* Modify_new_frame(Frame* frame){
 	ret->meta = Meta_new();
 	return ret;
 }
+void free_Modify(Modify* x){
+	if(x == NULL) return;
+	free_Frame(x->frame);
+	free_Meta(x->meta);
+	free(x);
+}
 
 Action* Action_new_execute_atom(Atom* atom){
 	Action* ret = malloc(sizeof(Action));
 	ret->type = ACTION_EXECUTE;
 	ret->execute = Execute_new(atom);
+	ret->meta = Meta_new();
 	return ret;
+}
+void free_Action(Action* x){
+	if(x == NULL) return;
+	switch(x->type){
+		case ACTION_ASSERT:
+			free_Assert(x->assert);
+			break;
+		case ACTION_RETRACT:
+			free_Retract(x->retract);
+			break;
+		case ACTION_MODIFY:
+			free_Modify(x->modify);
+			break;
+		case ACTION_EXECUTE:
+			free_Execute(x->execute);
+			break;
+	}
+	free_Meta(x->meta);
+	free(x);
 }
 
 Execute* Execute_new(Atom* atom){
@@ -381,6 +577,12 @@ Execute* Execute_new(Atom* atom){
 	return ret;
 }
 
+void free_Execute(Execute* x){
+	if(x == NULL) return;
+	free_Atom(x->atom);
+	free_Meta(x->meta);
+	free(x);
+}
 
 Formulalist* Formulalist_new(){
 	return NULL;
@@ -400,6 +602,17 @@ Formulalist* Formulalist_insert(Formulalist* rest, Formula* first){
 	ret->rest = rest;
 	ret->meta = Meta_new();
 	return ret;
+}
+
+void free_Formulalist(Formulalist* x){
+	Formulalist* next;
+	while(x != NULL){
+		next = x->rest;
+		free_Formula(x->first);
+		free_Meta(x->meta);
+		free(x);
+		x = next;
+	}
 }
 
 Formula* Formula_new_frame(Term* object, Slotlist* slots){
@@ -518,6 +731,43 @@ Formula* Formula_new_exists(Varlist* vars, Formula* formula){
 	return ret;
 }
 
+void free_Formula(Formula* x){
+	if(x == NULL) return;
+	switch (x->type){
+		case FORMULA_ATOM:
+			free_Atom(x->atom);
+			break;
+		case FORMULA_FRAME:
+			free_Frame(x->frame);
+			break;
+		case FORMULA_MEMBER:
+			free_Member(x->member);
+			break;
+		case FORMULA_SUBCLASS:
+			free_Subclass(x->subclass);
+			break;
+		case FORMULA_EQUAL:
+			free_Equal(x->equal);
+			break;
+		case FORMULA_EXISTS:
+			free_Exists(x->exists);
+			break;
+		case FORMULA_INEG:
+			free_Ineg(x->ineg);
+			break;
+		case FORMULA_AND:
+			free_And(x->and);
+			break;
+		case FORMULA_OR:
+			free_Or(x->or);
+			break;
+		case FORMULA_EXTERNAL:
+			free_External(x->external);
+			break;
+	}
+	free(x);
+}
+
 Atom* Atom_new(Term* op, Termlist* args){
 	Atom* atom = malloc(sizeof(Atom));
 	if (atom == NULL){
@@ -562,6 +812,140 @@ Expr* Uniterm_to_Expr(Uniterm* old){
 	ret->meta = Meta_new();
 	free(old);
 	return ret;
+}
+
+void free_Frame(Frame* x){
+	if(x == NULL) return;
+	free_Term(x->object);
+	free_Slotlist(x->slots);
+	free_Meta(x->meta);
+	free(x);
+}
+void free_Member(Member* x){
+	if(x == NULL) return;
+	free_Term(x->instance);
+	free_Term(x->class);
+	free_Meta(x->meta);
+	free(x);
+}
+void free_Subclass(Subclass* x){
+	if(x == NULL) return;
+	free_Term(x->sub);
+	free_Term(x->super);
+	free_Meta(x->meta);
+	free(x);
+}
+void free_Equal(Equal* x){
+	if(x == NULL) return;
+	free_Term(x->left);
+	free_Term(x->right);
+	free_Meta(x->meta);
+	free(x);
+}
+void free_Exists(Exists* x){
+	if(x == NULL) return;
+	free_Varlist(x->vars);
+	free_Formula(x->formula);
+	free_Meta(x->meta);
+	free(x);
+}
+void free_Ineg(Ineg* x){
+	if(x == NULL) return;
+	free_Formula(x->formula);
+	free_Meta(x->meta);
+	free(x);
+}
+void free_And(And* x){
+	if(x == NULL) return;
+	free_Formulalist(x->formulalist);
+	free_Meta(x->meta);
+	free(x);
+}
+void free_Atom(Atom* x){
+	if(x == NULL) return;
+	free_Term(x->op);
+	free_Termlist(x->args);
+	free_Meta(x->meta);
+	free(x);
+}
+void free_Or(Or* x){
+	if(x == NULL) return;
+	free_Formulalist(x->formulalist);
+	free_Meta(x->meta);
+	free(x);
+}
+void free_External(External* x){
+	if(x == NULL) return;
+	free_Atom(x->atom);
+	free_Meta(x->meta);
+	free(x);
+}
+
+void free_Term(Term* x){
+	if(x == NULL) return;
+	switch(x->type){
+		case TERM_IRI:
+		case TERM_LANGLITERAL:
+		case TERM_TYPEDLITERAL:
+		case TERM_LOCAL:
+		case TERM_VARIABLE:
+			if(x->value != NULL){
+				free(x->value);
+			}
+			if(x->suffix != NULL){
+				free(x->suffix);
+			}
+			break;
+		case TERM_LIST:
+			free_Termlist(x->list);
+			break;
+		case TERM_EXTERNAL:
+			free_Expr(x->expr);
+			break;
+	}
+	free_Meta(x->meta);
+	free(x);
+}
+void free_Var(Var* x){
+	if(x == NULL) return;
+	free(x->name);
+	free_Meta(x->meta);
+	free(x);
+}
+
+void free_Slotlist(Slotlist* x){
+	Slotlist* rest;
+	while(x != NULL){
+		rest = x->rest;
+		free_Slot(x->first);
+		free_Meta(x->meta);
+		free(x);
+		x = rest;
+	}
+}
+void free_Slot(Slot* x){
+	if(x == NULL) return;
+	free_Term(x->key);
+	free_Term(x->value);
+	free_Meta(x->meta);
+	free(x);
+}
+void free_Termlist(Termlist* x){
+	Termlist* rest;
+	while(x != NULL){
+		rest = x->rest;
+		free_Term(x->first);
+		free_Meta(x->meta);
+		free(x);
+		x = rest;
+	}
+}
+void free_Expr(Expr* x){
+	if(x == NULL) return;
+	free_Term(x->op);
+	free_Termlist(x->args);
+	free_Meta(x->meta);
+	free(x);
 }
 
 Term* Const_to_Term(Const* term){
@@ -1079,6 +1463,16 @@ Varlist* Varlist_insert(Varlist* rest, Var* first){
 	ret->meta = Meta_new();
 	return ret;
 }
+void free_Varlist(Varlist* x){
+	Varlist* rest;
+	while(x != NULL){
+		rest = x->rest;
+		free_Var(x->first);
+		free_Meta(x->meta);
+		free(x);
+		x = rest;
+	}
+}
 
 
 static char* gen_string(const char* input, size_t length){
@@ -1267,6 +1661,7 @@ ToRDF_Id Action_get_id(Action* x){
 			return Execute_get_id(x->execute);
 	}
 }
+
 ToRDF_Id Actionlist_get_id(Actionlist* list){
 	ToRDF_Id ret;
 	if (list == NULL) {

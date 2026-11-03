@@ -137,7 +137,7 @@ typedef struct s_Document {
 } Document;
 
 typedef struct s_Group {
-	void* clauselist;
+	Clauselist* clauselist;
 	Meta* meta;
 } Group;
 
@@ -195,7 +195,7 @@ typedef struct s_Formula {
 		Equal* equal;
 		Exists* exists;
 		Ineg* ineg;
-		Formulalist* formulas;
+		//Formulalist* formulas;
 		And* and;
 		Or* or;
 		External* external;
@@ -403,9 +403,12 @@ typedef struct s_HornClause {
 
 
 Document* Document_new(Group*);
+void free_Document(Document*);
 Group* Group_new(Clauselist* sentences);
+void free_Group(Group*);
 
 Clauselist* Clauselist_insert(Clauselist*, Clause*);
+void free_Clauselist(Clauselist*);
 Clause* Group_to_Clause(Group*);
 Clause* Formula_to_Clause(Formula*);
 Clause* Clause_from_atom(Atom*);
@@ -415,12 +418,18 @@ Clause* Clause_new_frame(Term* object, Slotlist* slots);
 Clause* Clause_new_forall(Varlist*, Formulalist*, Clause*);
 Clause* Clause_new_prd_implies(Formula* trigger, Clause* action);
 Clause* Clause_new_horn_implies(Formula* action, Formula* condition);
+void free_Clause(Clause*);
+void free_Do(Do*);
+void free_Forall(Forall*);
+void free_HornClause(HornClause*);
+void free_Implies(Implies*);
 
 Termlist* Termlist_new();
 Termlist* Termlist_insert(Termlist*, Term*);
 Uniterm* Uniterm_new(Const*, Termlist*);
 
 Formulalist* Formulalist_new();
+void free_Formulalist(Formulalist* x);
 Formulalist* Formulalist_insert(Formulalist*, Formula*);
 
 Formula* Formula_new_frame(Term* object, Slotlist* slots);
@@ -434,14 +443,34 @@ Formula* Formula_new_ineg(Formula*);
 Formula* Formula_new_and(Formulalist*);
 Formula* Formula_new_or(Formulalist*);
 Formula* Formula_new_external(Atom*);
+void free_Formula(Formula*);
 Atom* Atom_new(Term*, Termlist*);
 Frame* Frame_new(Term*, Slotlist*);
 Member* Member_new(Term*, Term*);
 Atom* Uniterm_to_Atom(Uniterm*);
 Expr* Uniterm_to_Expr(Uniterm*);
 
+void free_Frame(Frame*);
+void free_Member(Member*);
+void free_Subclass(Subclass*);
+void free_Equal(Equal*);
+void free_Exists(Exists*);
+void free_Ineg(Ineg*);
+void free_And(And*);
+void free_Atom(Atom*);
+void free_Or(Or*);
+void free_External(External*);
+void free_Term(Term*);
+void free_Slotlist(Slotlist*);
+void free_Slot(Slot*);
+void free_Varlist(Varlist*);
+void free_Var(Var*);
+void free_Termlist(Termlist*);
+void free_Expr(Expr*);
+
 Var* Var_new(const char*, size_t);
 Varlist* Varlist_insert(Varlist*, Var*);
+void free_Varlist(Varlist*);
 
 Term* Const_to_Term(Const*);
 //Term* Var_to_Term(Var*);
@@ -468,6 +497,7 @@ Slotlist* Slotlist_insert(Slotlist*, Slot*);
 Uniterm* Uniterm_new(Const* op, Termlist* args);
 
 Actionlist* Actionlist_insert(Actionlist*, Action*);
+void free_Actionlist(Actionlist*);
 Action* Action_new_assert_atom(Atom* atom);
 Action* Action_new_assert_frame(Frame* frame);
 Action* Action_new_assert_member(Member* member);
@@ -477,21 +507,29 @@ Action* Action_new_retract_object(Term* object);
 Action* Action_new_retract_object_property(Term* object, Term* property);
 Action* Action_new_modify_frame(Frame* frame);
 Action* Action_new_execute_atom(Atom* atom);
+void free_Action(Action*);
 
 Assert* Assert_new_atom(Atom* atom);
 Assert* Assert_new_frame(Frame* frame);
 Assert* Assert_new_member(Member* member);
+void free_Assert(Assert*);
 Retract* Retract_new_atom(Atom* atom);
 Retract* Retract_new_frame(Frame* frame);
 Retract* Retract_new_object(Term* object);
 Retract* Retract_new_object_property(Term* object, Term* property);
+void free_Retract(Retract*);
 Termdublette* Termdublette_new(Term* object, Term* property);
+void free_Termdublette(Termdublette*);
 Modify* Modify_new_frame(Frame* frame);
+void free_Modify(Modify*);
 Execute* Execute_new(Atom* atom);
+void free_Execute(Execute*);
 
 Varassign* Varassign_new_create(const char* name, size_t len_name);
 Varassign* Varassign_new_retrieve(const char* name, size_t len_name, Frame*);
 Varassignlist* Varassignlist_insert(Varassignlist*, Varassign*);
+void free_Varassignlist(Varassignlist*);
+void free_Varassign(Varassign*);
 
 
 Meta* Meta_new();

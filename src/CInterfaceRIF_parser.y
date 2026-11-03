@@ -13,7 +13,8 @@
 
 
 int yyerror(const char *s);
-int yylex(void);
+extern int yylex(void);
+extern void tidy_up_lexer();
 
 void send_formulalist(Formulalist* formulalist);
 void send_document(Document* document);
@@ -399,24 +400,22 @@ irimeta:
 
 static RIFPSParser* config;
 
-static PrefixMap* prefix_map;
+static PrefixMap* prefix_map = NULL;
 
 static TripleHandler* my_triplehandler;
 static void* my_triplehandler_context;
 
 void send_document(Document* document){
 	Document_send(document, my_triplehandler, my_triplehandler_context);
+	free_Document(document);
 }
 
 void send_formulalist(Formulalist* formulalist){
-	fprintf(stderr, "found formulas:\n");
 	for(Formulalist* x=formulalist; x!=NULL; x=x->rest){
 		Formula_send(x->first,
 			my_triplehandler, my_triplehandler_context);
-		fprintf_debug_formula(stderr, x->first);
-		fprintf(stderr, "\n");
 	}
-	fprintf(stderr, "\n");
+	free_Formulalist(formulalist);
 }
 
 int yyerror(const char *s)
@@ -452,6 +451,8 @@ int64_t parse_rifps(const char *input, TripleHandler hook, void* hook_data, RIFP
 	my_triplehandler_context = NULL;
 
 	fprintf(stderr, "end parsing with %d\n", err);
+	yyin = NULL;
+	tidy_up_lexer();
 	return err;
 }
 

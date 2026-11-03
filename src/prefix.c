@@ -8,11 +8,14 @@ typedef struct s_1 {
 	//str is 0 terminated
 	char* str;
 } S1;
-static S1* S1_new(const char* x, size_t len);
-static void free_S1(S1* x);
+static S1 S1_new(const char* x, size_t len);
+static void release_S1(S1 x);
+static void fprintf_S1(FILE*, const S1);
 
-typedef struct s_1 Key_PrefixMap;
-typedef struct s_1 Value_PrefixMap;
+typedef S1 Key_PrefixMap;
+typedef S1 Value_PrefixMap;
+
+typedef bool (iterator_t)(void* key, void* value, void* user);
 
 static size_t hash_PrefixMap(Key_PrefixMap*, size_t);
 static int compare_PrefixMap(Key_PrefixMap*, Key_PrefixMap*, size_t);
@@ -21,41 +24,42 @@ static const Value_PrefixMap* get_PrefixMap(PrefixMap*, const char* prefix, size
 
 
 static const Value_PrefixMap* get_PrefixMap(PrefixMap* map, const char* prefix, size_t len){
-	Key_PrefixMap* key = S1_new(prefix, len);
+	Key_PrefixMap key = S1_new(prefix, len);
 	Value_PrefixMap* val;
-	val = ht_lookup(&map->table, key);
-	free_S1(key);
+	val = ht_lookup(&map->table, &key);
+	release_S1(key);
 	if (val != NULL){
 		return val;
 	}
 	return NULL;
 }
 
-static S1* S1_new(const char* x, size_t len){
-	S1* ret = malloc(sizeof(S1));
-	ret->len = len;
-	ret->str = malloc(len + 1);
-	memcpy(ret->str, x, len);
-	ret->str[len] = '\0';
+static S1 S1_new(const char* x, size_t len){
+	S1 ret;
+	ret.len = len;
+	ret.str = malloc(len + 1);
+	memcpy(ret.str, x, len);
+	ret.str[len] = '\0';
 	return ret;
 }
 
-static void free_S1(S1* x){
-	if(x == NULL)return;
-	free(x->str);
-	free(x);
+static void release_S1(S1 x){
+	free(x.str);
+}
+static void fprintf_S1(FILE* f, const S1 x){
+	fprintf(f, "%.*s", x.len, x.str);
 }
 
 
 static int insert_PrefixMap(PrefixMap* map, const char* prefix, size_t prefix_len, const char* expand, size_t expand_len)
 {
 	int err;
-	Key_PrefixMap* key = S1_new(prefix, prefix_len);
-	Value_PrefixMap* value = S1_new(expand, expand_len);
-	err = ht_insert(&map->table, key, value);
+	Key_PrefixMap key = S1_new(prefix, prefix_len);
+	Value_PrefixMap value = S1_new(expand, expand_len);
+	err = ht_insert(&map->table, &key, &value);
 	if (err != 0){
-		free_S1(key);
-		free_S1(value);
+		release_S1(key);
+		release_S1(value);
 	}
 	return err;
 }
@@ -96,8 +100,14 @@ void free_PrefixMap(PrefixMap* x){
 	free(x);
 }
 
+static bool qqremove(Key_PrefixMap* key, Value_PrefixMap* value, void* _user){
+	release_S1(*key);
+	release_S1(*value);
+	return true;
+}
+
 void PrefixMap_release(PrefixMap* map){
-	//TODO: go through table and release keys and values
+	ht_iterate_remove(&map->table, NULL, (iterator_t*) qqremove);
 	ht_clear(&map->table);
 	ht_destroy(&map->table);
 }

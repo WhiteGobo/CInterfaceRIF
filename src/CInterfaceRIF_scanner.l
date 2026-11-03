@@ -233,6 +233,12 @@ int yywrap() { /* need this to avoid link problem */
 	return 1;
 }
 
+void tidy_up_lexer(){
+	//See https://stackoverflow.com/questions/43671389/minimal-bison-flex-generated-code-has-memory-leak
+	yy_delete_buffer(YY_CURRENT_BUFFER);
+	yylex_destroy();
+}
+
 char* gen_string(const char* input, size_t length){
 	//ReleaseList* tmp = malloc(sizeof(ReleaseList));
 	char* ret = malloc(length+1);
