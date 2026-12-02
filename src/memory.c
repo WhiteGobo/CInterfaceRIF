@@ -18,8 +18,10 @@ static size_t wanderid = 0;
 static char* gen_string(const char*, size_t len);
 
 
-Document* Document_new(Group* group){
+Document* Document_new(Importlist* importlist, Group* group){
 	Document* ret = malloc(sizeof(Document));
+	if(ret == NULL) return NULL;
+	ret->importlist = importlist;
 	ret->group = group;
 	ret->meta = Meta_new();
 	return ret;
@@ -930,6 +932,25 @@ void free_Slot(Slot* x){
 	free_Meta(x->meta);
 	free(x);
 }
+
+void free_Importlist(Importlist* x){
+	Importlist* rest;
+	while(x != NULL){
+		rest = x->rest;
+		free_Import(x->first);
+		free_Meta(x->meta);
+		free(x);
+		x = rest;
+	}
+}
+
+void free_Import(Import* x){
+	if(x == NULL) return;
+	free(x->location);
+	free(x->profile);
+	free(x);
+}
+
 void free_Termlist(Termlist* x){
 	Termlist* rest;
 	while(x != NULL){
@@ -992,6 +1013,13 @@ void Formula_add_meta(Formula* formula, Meta* meta){
 			return Or_add_meta(formula->or, meta);
 		case FORMULA_EXTERNAL:
 			return External_add_meta(formula->external, meta);
+	}
+}
+
+void Import_add_meta(Import* x, Meta* meta){
+	if (meta != NULL){
+		free_Meta(x->meta);
+		x->meta = meta;
 	}
 }
 
@@ -1195,6 +1223,37 @@ Slotlist* Slotlist_insert(Slotlist* rest, Slot* slot){
 	ret->rest = rest;
 	ret->meta = Meta_new();
 	return ret;
+}
+
+Import* Import_new(const char* location, size_t location_len, const char* profile, size_t profile_len)
+{
+	Import* ret = malloc(sizeof(Import));
+	if (ret == NULL){
+		fprintf(stderr, "CRITICAL ERROR: malloc failed\n");
+		return NULL;
+	}
+	ret->location = gen_string(location, location_len);
+	ret->profile = gen_string(profile, profile_len);
+	ret->meta = Meta_new();
+	return ret;
+}
+
+Importlist* Importlist_insert(Importlist* rest, Import* first){
+	if(first == NULL){
+		free_Importlist(rest);
+		return NULL;
+	}
+	Importlist* new = malloc(sizeof(Importlist));
+	if(new == NULL){
+		fprintf(stderr, "CRITICAL ERROR: malloc failed\n");
+		free_Importlist(rest);
+		free_Import(first);
+		return NULL;
+	}
+	new->rest = rest;
+	new->first = first;
+	new->meta = Meta_new();
+	return new;
 }
 
 
@@ -1476,6 +1535,7 @@ void free_Varlist(Varlist* x){
 
 
 static char* gen_string(const char* input, size_t length){
+	if(input == NULL) return NULL;
 	char* ret = malloc(length+1);
 	memcpy(ret, input, length);
 	ret[length] = '\0';
@@ -1532,6 +1592,21 @@ ToRDF_Id Clauselist_get_id(Clauselist* list){
 		return ret_nil;
 	}
 	return Meta_produce_id(list->meta);
+}
+
+ToRDF_Id Importlist_get_id(Importlist* list){
+	ToRDF_Id ret_nil = {
+		.value = RDF_nil,
+		.type = URI,
+	};
+	if (list == NULL) {
+		return ret_nil;
+	}
+	return Meta_produce_id(list->meta);
+}
+
+ToRDF_Id Import_get_id(Import* x){
+	return Meta_produce_id(x->meta);
 }
 
 ToRDF_Id Formula_get_id(Formula* formula){

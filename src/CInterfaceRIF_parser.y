@@ -30,6 +30,7 @@ typedef struct rifpsParser {
 %union{
   Triplestring	triplestring;
   Document* vdocument;
+  DocumentData vdocument_data;
   Group* vgroup;
   Term*	vterm;
   Termlist*	vtermlist;
@@ -50,6 +51,8 @@ typedef struct rifpsParser {
   Action* vaction;
   Varassign* vvarassign;
   Varassignlist* vvarassignlist;
+  Import* vimport;
+  Importlist* vimportlist;
 }
 
 %start	statements
@@ -59,11 +62,12 @@ typedef struct rifpsParser {
 %token	LPARENASTERIX RPARENASTERIX
 %token	HASH_T DOUBLEHASH_T EQUAL_T AT_T LIST_T
 %token	GROUP_T DOCUMENT_T FORALL_T SUCHTHAT_T EXISTS_T
-%token	ASSERT_T RETRACT_T MODIFY_T EXECUTE_T BASE_T PREFIX_T
+%token	ASSERT_T RETRACT_T MODIFY_T EXECUTE_T BASE_T PREFIX_T IMPORT_T
 %token	IF_T THEN_T HORN_IMPLIES_T DO_T NEW_T AND_T OR_T NOT_T EXTERNAL_T
 
 %type	<vdocument>	document
-%type	<vgroup>	group
+%type	<vdocument_data>	document_data
+%type	<vgroup>	group group_undescribed
 %type	<vclauselist>	clauselist
 %type	<vclause>	clause actionblock
 %type	<vterm>	term term_undescribed gterm gterm_undescribed
@@ -84,6 +88,8 @@ typedef struct rifpsParser {
 %type	<vactionlist>	actionlist
 %type	<vvarassign>	varassign
 %type	<vvarassignlist>	varassignlist
+%type	<vimport>	import import_undescribed
+%type	<vimportlist>	importlist
 
 
 %%
@@ -95,9 +101,28 @@ statements:
 	;
 
 document:
-	DOCUMENT_T LPAREN prefixlist RPAREN {$$ = Document_new(NULL);}
-	| DOCUMENT_T LPAREN prefixlist group RPAREN {$$ = Document_new($4);}
-	;
+	DOCUMENT_T LPAREN prefixlist document_data RPAREN {
+		$$ = Document_new($4.directives, $4.group);
+	};
+
+document_data:
+	/* empty */ {$$.directives = NULL; $$.group = NULL;}
+	| group_undescribed {$$.directives = NULL; $$.group = $1;}
+	| irimeta group_undescribed {
+		$$.directives = NULL;
+		$$.group = $2;
+		Group_add_meta($$.group, $1);
+	}
+	| irimeta import_undescribed document_data {
+		Import_add_meta($2, $1);
+		$$.directives = Importlist_insert($3.directives, $2);
+		$$.group = $3.group;
+	}
+	| import_undescribed document_data {
+		$$.directives = Importlist_insert($2.directives, $1);
+		$$.group = $2.group;
+	};
+
 
 prefixlist:
 	/* empty */
@@ -109,6 +134,30 @@ prefix:
 		register_prefix($3.first, $3.len_first, $4.first, $4.len_first);
 	};
 
+importlist:
+	/* empty */ { $$ = NULL; }
+	| import importlist {$$=Importlist_insert($2, $1);}
+	;
+
+import:
+	import_undescribed {
+		$$ = $1;
+	}
+	| irimeta import_undescribed {
+		Import_add_meta($2, $1);
+		$$ = $2;
+	};
+
+import_undescribed:
+	IMPORT_T LPAREN ANGLEBRACKIRI_T RPAREN {
+		$$=Import_new($3.first, $3.len_first, NULL, 0);
+	}
+	| IMPORT_T LPAREN ANGLEBRACKIRI_T ANGLEBRACKIRI_T RPAREN {
+		$$=Import_new($3.first, $3.len_first, $4.first, $4.len_first);
+	};
+
+group_undescribed:
+	GROUP_T LPAREN clauselist RPAREN {$$ = Group_new($3);};
 group:
 	irimeta GROUP_T LPAREN clauselist RPAREN {
 		$$ = Group_new($4);

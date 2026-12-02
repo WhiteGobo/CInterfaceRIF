@@ -57,6 +57,7 @@ curie ([A-Za-z][A-Za-z0-9]*)\:(<[^\x00-\x20<>"{}|^`\\]+>)
 <INITIAL>"Modify" { return MODIFY_T;}
 <INITIAL>"Execute" { return EXECUTE_T;}
 <INITIAL>"Base" { return BASE_T;}
+<INITIAL>"Import" { return IMPORT_T;}
 <INITIAL>":-" { return HORN_IMPLIES_T;}
 <INITIAL>"If" { return IF_T;}
 <INITIAL>"Then" { return THEN_T;}

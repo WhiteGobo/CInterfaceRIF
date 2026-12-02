@@ -34,6 +34,8 @@ void Document_send(Document*, TripleHandler*, void* context);
 void Group_send(Group*, TripleHandler*, void* context);
 void Clauselist_send(Clauselist*, TripleHandler* handler, void* context);
 void Clause_send(Clause*, TripleHandler* handler, void* context);
+void Importlist_send(Importlist*, TripleHandler* handler, void* context);
+void Import_send(Import*, TripleHandler* handler, void* context);
 void Formula_send(Formula*, TripleHandler*, void* context);
 void Formulalist_send(Formulalist*, TripleHandler*, void* context);
 void Term_send(Term*, TripleHandler*, void* context);

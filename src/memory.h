@@ -54,6 +54,8 @@ typedef struct s_External External;
 typedef struct s_Const Const;
 typedef struct s_Meta Meta;
 typedef Meta New;
+typedef struct s_Import Import;
+typedef struct s_Importlist Importlist;
 typedef struct s_Slot Slot;
 typedef struct s_SlotList Slotlist;
 typedef struct s_Var Var;
@@ -132,6 +134,7 @@ typedef enum {
 } VARASSIGNTYPE;
 
 typedef struct s_Document {
+	Importlist* importlist;
 	Group* group;
 	Meta* meta;
 } Document;
@@ -286,6 +289,18 @@ typedef struct s_SlotList {
 	Meta* meta;
 } Slotlist;
 
+typedef struct s_Import {
+	char* location;
+	char* profile;
+	Meta* meta;
+} Import;
+
+typedef struct s_Importlist {
+	Import* first;
+	Importlist* rest;
+	Meta* meta;
+} Importlist;
+
 typedef struct s_Var {
 	char* name;
 	Meta* meta;
@@ -402,7 +417,13 @@ typedef struct s_HornClause {
 } HornClause;
 
 
-Document* Document_new(Group*);
+typedef struct s_DocumentData {
+  Importlist* directives;
+  Group* group;
+} DocumentData;
+
+
+Document* Document_new(Importlist*, Group*);
 void free_Document(Document*);
 Group* Group_new(Clauselist* sentences);
 void free_Group(Group*);
@@ -463,6 +484,8 @@ void free_External(External*);
 void free_Term(Term*);
 void free_Slotlist(Slotlist*);
 void free_Slot(Slot*);
+void free_Importlist(Importlist*);
+void free_Import(Import*);
 void free_Varlist(Varlist*);
 void free_Var(Var*);
 void free_Termlist(Termlist*);
@@ -493,6 +516,9 @@ Const* Const_new_float(const char*, size_t);
 
 Slot* Slot_new(Term* key, Term* value);
 Slotlist* Slotlist_insert(Slotlist*, Slot*);
+
+Import* Import_new(const char* location, size_t location_len, const char* entailment, size_t entailment_len);
+Importlist* Importlist_insert(Importlist* rest, Import* first);
 
 Uniterm* Uniterm_new(Const* op, Termlist* args);
 
@@ -555,6 +581,8 @@ void fprintf_debug_formula(FILE*, const Formula*);
 void fprintf_debug_formulalist(FILE*, const Formulalist*);
 	
 
+void Import_add_meta(Import* x, Meta* meta);
+
 void Exists_add_meta(Exists* x, Meta* meta);
 void Equal_add_meta(Equal* x, Meta* meta);
 void Subclass_add_meta(Subclass* x, Meta* meta);
@@ -571,6 +599,8 @@ void Group_add_meta(Group* x, Meta* meta);
 
 ToRDF_Id Document_get_id(Document*);
 ToRDF_Id Group_get_id(Group*);
+ToRDF_Id Importlist_get_id(Importlist*);
+ToRDF_Id Import_get_id(Import*);
 ToRDF_Id Clauselist_get_id(Clauselist*);
 ToRDF_Id Clause_get_id(Clause*);
 ToRDF_Id Formula_get_id(Formula*);

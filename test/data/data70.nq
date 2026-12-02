@@ -1,0 +1,6 @@
+_:N9c06cc16e15847f5b152b192714fac49 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> _:Ncec0d900df3a4d6bb75338ef388ceecb .
+_:Ncec0d900df3a4d6bb75338ef388ceecb <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2007/rif#Import> .
+_:N9c06cc16e15847f5b152b192714fac49 <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> <http://www.w3.org/1999/02/22-rdf-syntax-ns#nil> .
+_:Nb3e9a9058a5c47aab82388b79b523cde <http://www.w3.org/2007/rif#directives> _:N9c06cc16e15847f5b152b192714fac49 .
+_:Ncec0d900df3a4d6bb75338ef388ceecb <http://www.w3.org/2007/rif#location> "http://example.com/import" .
+_:Nb3e9a9058a5c47aab82388b79b523cde <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2007/rif#Document> .

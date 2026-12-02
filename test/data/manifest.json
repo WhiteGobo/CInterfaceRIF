@@ -277,6 +277,25 @@
 			"@type": "PositiveEntailment",
 			"premise": "data61.rifps",
 			"conclusion": "data61.nq"
+		}, {
+			"name": "data70",
+			"desription": "Test simple Import",
+			"@type": "PositiveEntailment",
+			"premise": "data70.rifps",
+			"conclusion": "data70.nq"
+		}, {
+			"name": "data71",
+			"desription": "Test Import Entailment",
+			"@type": "PositiveEntailment",
+			"premise": "data71.rifps",
+			"conclusion": "data71.nq"
+		}, {
+			"name": "data72",
+			"desription": "Test relative Import",
+			"@type": "PositiveEntailment",
+			"premise": "data72.rifps",
+			"conclusion": "data72.nq",
+			"base": "http://example.com/"
 		}
 	]
 }

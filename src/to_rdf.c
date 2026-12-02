@@ -9,9 +9,11 @@
 
 #define _RIF_ "http://www.w3.org/2007/rif#"
 #define RIF_Document _RIF_"Document"
+#define RIF_Import _RIF_"Import"
 #define RIF_Group _RIF_"Group"
 #define RIF_sentences _RIF_"sentences"
 #define RIF_payload _RIF_"payload"
+#define RIF_directives _RIF_"directives"
 #define RIF_Const _RIF_"Const"
 #define RIF_Var _RIF_"Var"
 #define RIF_Atom _RIF_"Atom"
@@ -45,6 +47,8 @@
 #define RIF_op _RIF_"op"
 #define RIF_args _RIF_"args"
 #define RIF_constIRI _RIF_"constIRI"
+#define RIF_location _RIF_"location"
+#define RIF_profile _RIF_"profile"
 #define RIF_value _RIF_"value"
 #define RIF_varname _RIF_"varname"
 #define RIF_constname _RIF_"constname"
@@ -75,6 +79,13 @@ void Document_send(Document* document, TripleHandler* handler, void* context){
 	err = handler(self.value, self.type, RDF_type,
 			RIF_Document, NULL, URI,
                 	NULL, BNODE, context);
+	if (document->importlist != NULL){
+		ToRDF_Id directives = Importlist_get_id(document->importlist);
+		err = handler(self.value, self.type, RIF_directives,
+				directives.value, NULL, directives.type,
+				NULL, BNODE, context);
+		Importlist_send(document->importlist, handler, context);
+	}
 	if (document->group != NULL){
 		ToRDF_Id payload = Group_get_id(document->group);
 		err = handler(self.value, self.type, RIF_payload,
@@ -96,6 +107,38 @@ void Group_send(Group* group, TripleHandler* handler, void* context){
 			sentences.value, NULL, sentences.type,
                 	NULL, BNODE, context);
 	Clauselist_send(group->clauselist, handler, context);
+}
+
+void Importlist_send(Importlist* list, TripleHandler* handler, void* context){
+	if(list == NULL) return;
+	int8_t _err;
+	ToRDF_Id self = Importlist_get_id(list);
+	ToRDF_Id first = Import_get_id(list->first);
+	ToRDF_Id rest = Importlist_get_id(list->rest);
+	_err = handler(self.value, self.type, RDF_first,
+			first.value, NULL, first.type,
+                	NULL, BNODE, context);
+	Import_send(list->first, handler, context);
+	_err = handler(self.value, self.type, RDF_rest,
+			rest.value, NULL, rest.type,
+                	NULL, BNODE, context);
+	Importlist_send(list->rest, handler, context);
+}
+
+void Import_send(Import* x, TripleHandler* handler, void* context){
+	int _err;
+	ToRDF_Id self = Import_get_id(x);
+	_err = handler(self.value, self.type, RDF_type,
+			RIF_Import, NULL, URI,
+                	NULL, BNODE, context);
+	_err = handler(self.value, self.type, RIF_location,
+			x->location, NULL, TYPEDLITERAL,
+                	NULL, BNODE, context);
+	if(x->profile != NULL){
+		_err = handler(self.value, self.type, RIF_profile,
+				x->profile, NULL, TYPEDLITERAL,
+				NULL, BNODE, context);
+	}
 }
 
 void Clauselist_send(Clauselist* list, TripleHandler* handler, void* context){

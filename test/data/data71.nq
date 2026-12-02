@@ -1,0 +1,7 @@
+_:N1 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2007/rif#Document> .
+_:N1 <http://www.w3.org/2007/rif#directives> _:N3 .
+_:N3 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> _:N2 .
+_:N3 <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> <http://www.w3.org/1999/02/22-rdf-syntax-ns#nil> .
+_:N2 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2007/rif#Import> .
+_:N2 <http://www.w3.org/2007/rif#location> "http://example.com/import" .
+_:N2 <http://www.w3.org/2007/rif#profile> "http://www.w3.org/ns/entailment/OWL-Direct" .
