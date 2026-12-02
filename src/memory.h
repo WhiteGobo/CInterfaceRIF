@@ -517,7 +517,7 @@ Const* Const_new_float(const char*, size_t);
 Slot* Slot_new(Term* key, Term* value);
 Slotlist* Slotlist_insert(Slotlist*, Slot*);
 
-Import* Import_new(const char* location, size_t location_len, const char* entailment, size_t entailment_len);
+Import* Import_new(char* location, char* profile);
 Importlist* Importlist_insert(Importlist* rest, Import* first);
 
 Uniterm* Uniterm_new(Const* op, Termlist* args);

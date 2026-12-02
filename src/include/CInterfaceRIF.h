@@ -39,6 +39,7 @@ extern "C" {
 #endif
 
 void free_RIFPSParser(RIFPSParser*);
+RIFPSParser* RIFPSParser_set_base(RIFPSParser* config, const char*);
 
 int64_t parse_rifps(const char *input, TripleHandler hook, void* hook_data, RIFPSParser* config);
 

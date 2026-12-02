@@ -1225,15 +1225,15 @@ Slotlist* Slotlist_insert(Slotlist* rest, Slot* slot){
 	return ret;
 }
 
-Import* Import_new(const char* location, size_t location_len, const char* profile, size_t profile_len)
+Import* Import_new(char* location, char* profile)
 {
 	Import* ret = malloc(sizeof(Import));
 	if (ret == NULL){
 		fprintf(stderr, "CRITICAL ERROR: malloc failed\n");
 		return NULL;
 	}
-	ret->location = gen_string(location, location_len);
-	ret->profile = gen_string(profile, profile_len);
+	ret->location = location;
+	ret->profile = profile;
 	ret->meta = Meta_new();
 	return ret;
 }

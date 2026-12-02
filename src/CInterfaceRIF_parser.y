@@ -10,11 +10,12 @@
 #include <stdio.h>
 #include "memory.h"
 #include "prefix.h"
+#include <regex.h>
 
 
-int yyerror(const char *s);
-extern int yylex(void);
-extern void tidy_up_lexer();
+typedef struct rifpsParser {
+  char* baseiri;
+} RIFPSParser;
 
 void send_formulalist(Formulalist* formulalist);
 void send_document(Document* document);
@@ -22,8 +23,12 @@ void register_prefix(const char* prefix_name, size_t prefix_len, const char* bas
 Const* expand_curie(const char* prefix, size_t prefix_len, const char* suffix, size_t suffix_len);
 Meta* generate_meta_from_curie(const char* prefix, size_t prefix_len, const char* suffix, size_t suffix_len);
 
-typedef struct rifpsParser {
-} RIFPSParser;
+
+int yyerror(const char *s);
+extern int yylex(void);
+extern void tidy_up_lexer();
+
+static char* expand_iri(const char* x, size_t l);
 
 %}
 
@@ -150,10 +155,12 @@ import:
 
 import_undescribed:
 	IMPORT_T LPAREN ANGLEBRACKIRI_T RPAREN {
-		$$=Import_new($3.first, $3.len_first, NULL, 0);
+		$$=Import_new(expand_iri($3.first, $3.len_first), NULL);
 	}
 	| IMPORT_T LPAREN ANGLEBRACKIRI_T ANGLEBRACKIRI_T RPAREN {
-		$$=Import_new($3.first, $3.len_first, $4.first, $4.len_first);
+		$$=Import_new(
+			expand_iri($3.first, $3.len_first),
+			expand_iri($4.first, $4.len_first));
 	};
 
 group_undescribed:
@@ -453,6 +460,9 @@ static PrefixMap* prefix_map = NULL;
 
 static TripleHandler* my_triplehandler;
 static void* my_triplehandler_context;
+static char* baseiri;
+
+static char* cpy_string(const char* x);
 
 void send_document(Document* document){
 	Document_send(document, my_triplehandler, my_triplehandler_context);
@@ -486,20 +496,23 @@ int64_t parse_rifps(const char *input, TripleHandler hook, void* hook_data, RIFP
 	if (myfile == NULL) return 1;
 	my_triplehandler = hook;
 	my_triplehandler_context = hook_data;
+	if(config != NULL){
+		baseiri = cpy_string(config->baseiri);
+	} else {
+		baseiri = NULL;
+	}
 	prefix_map = PrefixMap_new();
 	//TODO: copy prefixes given with config
 	yyin = myfile;
-	fprintf(stderr, "start parsing\n");
 	err = yyparse();
-	//nquads_scanner_tidy_up();
 	fclose(myfile);
 	free_PrefixMap(prefix_map);
 
 	prefix_map = NULL;
 	my_triplehandler = NULL;
 	my_triplehandler_context = NULL;
+	free(baseiri);
 
-	fprintf(stderr, "end parsing with %d\n", err);
 	yyin = NULL;
 	tidy_up_lexer();
 	return err;
@@ -514,6 +527,35 @@ void register_prefix(const char* prefix_name, size_t prefix_len,
 					baseiri, baseiri_len);
 }
 
+static bool check_for_scheme(const char* x, size_t l){
+	for(size_t i=0; i<l; i++){
+		switch(x[i]){
+			case ':':
+				return true;
+		}
+	}
+	return false;
+}
+
+static char* expand_iri(const char* x, size_t l){
+	char* ret;
+	int ll;
+	if(x == NULL) return NULL;
+	if(baseiri != NULL){
+		if(!check_for_scheme(x, l)){
+			ll = l;
+			ret = malloc(strlen(baseiri) + l + 1);
+			if(ret == NULL) return NULL;
+			sprintf(ret, "%s%.*s", baseiri, ll, x);
+			return ret;
+		}
+	}
+	ret = malloc(l + 1);
+	if(ret == NULL) return NULL;
+	memcpy(ret, x, l);
+	ret[l] = '\0';
+	return ret;
+}
 
 Const* expand_curie(const char* prefix, size_t prefix_len,
 			const char* suffix, size_t suffix_len)
@@ -544,11 +586,36 @@ Meta* generate_meta_from_curie(const char* prefix, size_t prefix_len, const char
 
 RIFPSParser* RIFPSParser_new(){
 	RIFPSParser* ret = malloc(sizeof(RIFPSParser));
+	ret->baseiri = NULL;
 	return ret;
+}
+
+RIFPSParser* RIFPSParser_set_base(RIFPSParser* x, const char* base){
+	if(x == NULL){
+		x = RIFPSParser_new();
+		if(x == NULL) return NULL;
+	}
+	if(base != NULL){
+		x->baseiri = malloc(strlen(base) + 1);
+		strcpy(x->baseiri, base);
+	} else {
+		x->baseiri = NULL;
+	}
+	return x;
 }
 
 void free_RIFPSParser(RIFPSParser* config){
 	if(config == NULL) return;
+	free(config->baseiri);
 	free(config);
 }
 
+
+static char* cpy_string(const char* x){
+	char* ret;
+	if(x == NULL) return NULL;
+	ret = malloc(strlen(x) + 1);
+	if(ret == NULL) return NULL;
+	strcpy(ret, x);
+	return ret;
+}

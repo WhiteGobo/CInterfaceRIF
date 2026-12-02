@@ -1,6 +1,7 @@
 {
     global:
         free_RIFPSParser;
+	RIFPSParser_set_base;
 	parse_rifps;
     local:
         *;    # Hide all other symbols

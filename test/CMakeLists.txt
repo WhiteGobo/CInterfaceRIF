@@ -17,6 +17,7 @@ set(manifest "${tmpbase}/manifest.json")
 CInterfaceRIF_read_manifest(${manifest} testlist testlist_length)
 math(EXPR range "${testlist_length} - 1")
 foreach(x RANGE 0 ${range})
+	set(extras "")
 	string(JSON data GET ${testlist} ${x})
 
 	string(JSON id GET ${data} "name")
@@ -25,11 +26,16 @@ foreach(x RANGE 0 ${range})
 	set(premise_file "${tmpbase}/${premise}")
 	set(conclusion_file "${tmpbase}/${conclusion}")
 	set(testname "${testsuffix}${id}")
+	string(JSON baseiri ERROR_VARIABLE finderror GET ${data} "base")
+	if(baseiri)
+		list(APPEND extras "--base;${baseiri}")
+	endif()
 
 	add_test(NAME "${testname}" COMMAND CInterfaceRIF_testdriverA
 		ARGS
 		"--premise" "${premise_file}"
 		"--conclusion" "${conclusion_file}"
+		${extras}
 	)
 	set_property(TEST ${testname} PROPERTY LABELS "CInterfaceRIF")
 endforeach()

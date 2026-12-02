@@ -8,6 +8,7 @@
 
 static char *premisefile = NULL;
 static char *conclusionfile = NULL;
+static const char* baseiri = NULL;
 
 static int parse_args(int argc, char *argv[]);
 static int compare_data();
@@ -38,6 +39,7 @@ int main(int argc, char *argv[]){
 static struct option parse_options[] = {
 	{"premise", required_argument, NULL, 'i'},
 	{"conclusion", required_argument, NULL, 'o'},
+	{"base", required_argument, NULL, 'b'},
         {NULL, 0, NULL, 0}
 };
 
@@ -56,6 +58,9 @@ static int parse_args(int argc, char *argv[]){
 				break;
 			case 'o':
 				conclusionfile = optarg;
+				break;
+			case 'b':
+				baseiri = optarg;
 				break;
 			default:
 				fprintf(stderr, "unrecognized argument\n");
@@ -83,6 +88,10 @@ static int compare_data()
 	RIFPSParser* rifparser = NULL;
 	TripleStream *rif_triples = new_TripleStream();
 	TripleStream *check_triples = new_TripleStream();
+
+	if(baseiri != NULL){
+		rifparser = RIFPSParser_set_base(rifparser, baseiri);
+	}
 
 	premise = load_input_into_memory(premisefile);
 	if (premise == NULL) return 1;
