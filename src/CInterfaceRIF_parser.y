@@ -181,28 +181,16 @@ clauselist:
 actionblock:
 	atom {$$ = Clause_from_atom($1);}
 	| frame {$$ = Clause_from_frame($1);}
-	//atomic {$$ = Formula_to_Clause($1);};
-	   /*
-	term LPAREN termlist RPAREN {
-		$$ = Clause_from_atom(Atom_new($1, $3));
-	}
-	| term LBRACKET slotlist RBRACKET {
-		$$ = Clause_new_frame($1, $3);
-	}
-	| irimeta term LPAREN termlist RPAREN {
-		$$ = Clause_from_atom(Atom_new($2, $4));
-	}
-	| irimeta term LBRACKET slotlist RBRACKET {
-		$$ = Clause_new_frame($2, $4);
-	}
-	;
-*/
-clause:
-	group {$$ = Group_to_Clause($1);}
+	/* | AND_T LPAREN atom_frame_list RPAREN
+	*/
 	| DO_T LPAREN varassignlist action actionlist RPAREN {
 		//$5 = Actionlist_insert($5, $4);
 		$$ = Clause_new_do($3, Actionlist_insert($5, $4));
 	}
+	;
+
+clause:
+	group {$$ = Group_to_Clause($1);}
 	| FORALL_T varlist SUCHTHAT_T formula formulalist LPAREN clause RPAREN {
 		//$5 = Formulalist_insert($5, $4);
 		$$ = Clause_new_forall($2, Formulalist_insert($5, $4), $7);

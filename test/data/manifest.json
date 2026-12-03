@@ -206,6 +206,12 @@
 			"premise": "data35.rifps",
 			"conclusion": "data35.nq"
 		}, {
+			"name": "data36",
+			"desription": "combination of Then and Do",
+			"@type": "PositiveEntailment",
+			"premise": "data36.rifps",
+			"conclusion": "data36.nq"
+		}, {
 			"name": "data40",
 			"desription": "",
 			"@type": "PositiveEntailment",

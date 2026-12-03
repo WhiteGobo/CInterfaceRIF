@@ -1,0 +1,66 @@
+_:b29 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2007/rif#Document>.
+_:b29 <http://www.w3.org/2007/rif#payload> _:b28 .
+_:b28 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2007/rif#Group>.
+_:b28 <http://www.w3.org/2007/rif#sentences> _:b27 .
+_:b27 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> _:b19 .
+_:b19 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2007/rif#Forall>.
+_:b19 <http://www.w3.org/2007/rif#vars> _:b1 .
+_:b1 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> _:b0 .
+_:b0 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2007/rif#Var>.
+_:b0 <http://www.w3.org/2007/rif#varname> "X".
+_:b1 <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> <http://www.w3.org/1999/02/22-rdf-syntax-ns#nil>.
+_:b19 <http://www.w3.org/2007/rif#formula> _:b18 .
+_:b18 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2007/rif#Implies>.
+_:b18 <http://www.w3.org/2007/rif#if> _:b7 .
+_:b18 <http://www.w3.org/2007/rif#then> _:b17 .
+_:b7 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2007/rif#Frame>.
+_:b7 <http://www.w3.org/2007/rif#object> _:b2 .
+_:b2 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2007/rif#Var>.
+_:b2 <http://www.w3.org/2007/rif#varname> "X" .
+_:b7 <http://www.w3.org/2007/rif#slots> _:b6 .
+_:b6 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> _:b5 .
+_:b5 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2007/rif#Slot>.
+_:b5 <http://www.w3.org/2007/rif#slotkey> _:b3 .
+_:b3 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2007/rif#Const>.
+_:b3 <http://www.w3.org/2007/rif#constIRI> "http://example.org/example#status"^^<http://www.w3.org/2001/XMLSchema#anyURI>.
+_:b5 <http://www.w3.org/2007/rif#slotvalue> _:b4 .
+_:b4 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2007/rif#Const>.
+_:b4 <http://www.w3.org/2007/rif#value> "gold"^^<http://www.w3.org/2001/XMLSchema#string>.
+_:b6 <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> <http://www.w3.org/1999/02/22-rdf-syntax-ns#nil>.
+_:b17 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2007/rif#Do>.
+_:b17 <http://www.w3.org/2007/rif#actions> _:b16 .
+_:b16 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> _:b14 .
+_:b14 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2007/rif#Assert>.
+_:b13 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2007/rif#Frame>.
+_:b13 <http://www.w3.org/2007/rif#object> _:b8 .
+_:b8 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2007/rif#Var>.
+_:b8 <http://www.w3.org/2007/rif#varname> "X".
+_:b13 <http://www.w3.org/2007/rif#slots> _:b12 .
+_:b12 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> _:b11 .
+_:b11 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2007/rif#Slot>.
+_:b11 <http://www.w3.org/2007/rif#slotkey> _:b9 .
+_:b9 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2007/rif#Const>.
+_:b9 <http://www.w3.org/2007/rif#constIRI> "http://example.org/example#discount"^^<http://www.w3.org/2001/XMLSchema#anyURI>.
+_:b11 <http://www.w3.org/2007/rif#slotvalue> _:b10 .
+_:b10 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2007/rif#Const>.
+_:b10 <http://www.w3.org/2007/rif#value> "10"^^<http://www.w3.org/2001/XMLSchema#string>.
+_:b12 <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> <http://www.w3.org/1999/02/22-rdf-syntax-ns#nil>.
+_:b14 <http://www.w3.org/2007/rif#target> _:b13 .
+_:b16 <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> <http://www.w3.org/1999/02/22-rdf-syntax-ns#nil>.
+_:b27 <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:b26 .
+_:b26 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> _:b25 .
+_:b25 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2007/rif#Frame>.
+_:b25 <http://www.w3.org/2007/rif#object> _:b20 .
+_:b20 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2007/rif#Const>.
+_:b20 <http://www.w3.org/2007/rif#constIRI> "http://example.org/example#john"^^<http://www.w3.org/2001/XMLSchema#anyURI>.
+_:b25 <http://www.w3.org/2007/rif#slots> _:b24 .
+_:b24 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> _:b23 .
+_:b23 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2007/rif#Slot>.
+_:b23 <http://www.w3.org/2007/rif#slotkey> _:b21 .
+_:b21 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2007/rif#Const>.
+_:b21 <http://www.w3.org/2007/rif#constIRI> "http://example.org/example#status"^^<http://www.w3.org/2001/XMLSchema#anyURI>.
+_:b23 <http://www.w3.org/2007/rif#slotvalue> _:b22 .
+_:b22 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2007/rif#Const>.
+_:b22 <http://www.w3.org/2007/rif#value> "gold"^^<http://www.w3.org/2001/XMLSchema#string>.
+_:b24 <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> <http://www.w3.org/1999/02/22-rdf-syntax-ns#nil>.
+_:b26 <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> <http://www.w3.org/1999/02/22-rdf-syntax-ns#nil>.
