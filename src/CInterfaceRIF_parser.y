@@ -9,12 +9,13 @@
 #include <stddef.h>
 #include <stdio.h>
 #include "memory.h"
-#include "prefix.h"
+#include <CIriHelper.h>
 #include <regex.h>
 
 
 typedef struct rifpsParser {
   char* baseiri;
+  PrefixMap* prefixes;
 } RIFPSParser;
 
 void send_formulalist(Formulalist* formulalist);
@@ -406,7 +407,7 @@ const:
 	| CURIE_T {
 		$$ = expand_curie($1.first, $1.len_first,
 					$1.second, $1.len_second);
-		if ($$ == NULL) yyerror("couldnt expand with prefix");
+		if ($$ == NULL) yyerror("Unknown prefix");
 	}
 	| LANGED_UNICODESTRING_T {$$ = Const_new_LangLiteral($1.first, $1.len_first, $1.second, $1.len_second);}
 	| IRIREF_TYPED_UNICODESTRING_T {$$ = Const_new_TypedLiteral($1.first, $1.len_first, $1.second, $1.len_second);}
@@ -479,6 +480,7 @@ int64_t parse_rifps(const char *input, TripleHandler hook, void* hook_data, RIFP
 	int err;
 	extern FILE* yyin;
 	FILE* myfile;
+	prefix_map = NULL;
 	if (hook == NULL) return 1;
 	myfile = fmemopen((void*) input, strlen(input), "r");
 	if (myfile == NULL) return 1;
@@ -486,20 +488,29 @@ int64_t parse_rifps(const char *input, TripleHandler hook, void* hook_data, RIFP
 	my_triplehandler_context = hook_data;
 	if(config != NULL){
 		baseiri = cpy_string(config->baseiri);
+		prefix_map = config->prefixes;
 	} else {
 		baseiri = NULL;
 	}
-	prefix_map = PrefixMap_new();
-	//TODO: copy prefixes given with config
+	if(prefix_map == NULL){
+		prefix_map = PrefixMap_new();
+	}
+	fprintf(stderr, "prefixes at start: ");
+	fprintf_PrefixMap(stderr, prefix_map);
+	fprintf(stderr, "\n");
+
 	yyin = myfile;
 	err = yyparse();
 	fclose(myfile);
-	free_PrefixMap(prefix_map);
-
-	prefix_map = NULL;
 	my_triplehandler = NULL;
 	my_triplehandler_context = NULL;
 	free(baseiri);
+	if(config != NULL){
+		prefix_map = config->prefixes;
+	} else {
+		free_PrefixMap(prefix_map);
+	}
+	prefix_map = NULL;
 
 	yyin = NULL;
 	tidy_up_lexer();
@@ -510,7 +521,7 @@ int64_t parse_rifps(const char *input, TripleHandler hook, void* hook_data, RIFP
 void register_prefix(const char* prefix_name, size_t prefix_len,
 			const char* baseiri, size_t baseiri_len)
 {
-	PrefixMap_register_prefix(prefix_map,
+	int _err = PrefixMap_set_prefix(prefix_map,
 					prefix_name, prefix_len,
 					baseiri, baseiri_len);
 }
@@ -549,7 +560,7 @@ Const* expand_curie(const char* prefix, size_t prefix_len,
 			const char* suffix, size_t suffix_len)
 {
 	Const* ret = NULL;
-	char* tmp = PrefixMap_expand_curie(prefix_map,
+	char* tmp = PrefixMap_expand(prefix_map,
 					prefix, prefix_len,
 					suffix, suffix_len);
 	if (tmp != NULL){
@@ -562,7 +573,7 @@ Const* expand_curie(const char* prefix, size_t prefix_len,
 Meta* generate_meta_from_curie(const char* prefix, size_t prefix_len, const char* suffix, size_t suffix_len)
 {
 	Meta* ret = NULL;
-	char* tmp = PrefixMap_expand_curie(prefix_map,
+	char* tmp = PrefixMap_expand(prefix_map,
 					prefix, prefix_len,
 					suffix, suffix_len);
 	if (tmp != NULL){
@@ -575,7 +586,27 @@ Meta* generate_meta_from_curie(const char* prefix, size_t prefix_len, const char
 RIFPSParser* RIFPSParser_new(){
 	RIFPSParser* ret = malloc(sizeof(RIFPSParser));
 	ret->baseiri = NULL;
+	ret->prefixes = PrefixMap_new();
 	return ret;
+}
+
+RIFPSParser* RIFPSParser_set_prefix(RIFPSParser* x, const char* label, const char* iri)
+{
+	int err = 0;
+	if(x == NULL){
+		x = RIFPSParser_new();
+		if (x == NULL){
+			return NULL;
+		}
+	}
+	if (x->prefixes == NULL){
+		x->prefixes = PrefixMap_new();
+	}
+	err = PrefixMap_set_prefix_a(x->prefixes, label, iri);
+	fprintf(stderr, "RIFPSParser after set prefix: ");
+	fprintf_PrefixMap(stderr, x->prefixes);
+	fprintf(stderr, "\n");
+	return x;
 }
 
 RIFPSParser* RIFPSParser_set_base(RIFPSParser* x, const char* base){
@@ -595,6 +626,7 @@ RIFPSParser* RIFPSParser_set_base(RIFPSParser* x, const char* base){
 void free_RIFPSParser(RIFPSParser* config){
 	if(config == NULL) return;
 	free(config->baseiri);
+	free_PrefixMap(config->prefixes);
 	free(config);
 }
 

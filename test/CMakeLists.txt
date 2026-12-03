@@ -30,6 +30,10 @@ foreach(x RANGE 0 ${range})
 	if(baseiri)
 		list(APPEND extras "--base;${baseiri}")
 	endif()
+	string(JSON prefix ERROR_VARIABLE finderror GET ${data} "prefix")
+	if(prefix)
+		list(APPEND extras "--prefix;${prefix}")
+	endif()
 
 	add_test(NAME "${testname}" COMMAND CInterfaceRIF_testdriverA
 		ARGS

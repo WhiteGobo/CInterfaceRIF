@@ -1,4 +1,5 @@
 cmake_minimum_required(VERSION 3.25)
+set(CMAKE_C_FLAGS "-g") #enable lines in memtest
 
 project(CInterfaceRIF VERSION 0.2.0 LANGUAGES C)
 

@@ -43,8 +43,8 @@ add_library(CInterfaceRIF SHARED
 	memory.h
 	to_rdf.c
 	to_rdf.h
-	prefix.c
-	prefix.h
+	#prefix.c
+	#prefix.h
 	qq.c
 	${FLEX_CInterfaceRIF_scanner_OUTPUTS}
 	${BISON_CInterfaceRIF_parser_OUTPUTS}
@@ -54,8 +54,9 @@ add_library(CInterfaceRIF SHARED
 set_target_properties(CInterfaceRIF PROPERTIES
 	LINK_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/export_symbols"
 )
-target_link_libraries(CInterfaceRIF
+target_link_libraries(CInterfaceRIF PRIVATE
 	hashtable
+	CIriHelper
 )
 target_include_directories(CInterfaceRIF PRIVATE
 	"${CMAKE_CURRENT_SOURCE_DIR}"

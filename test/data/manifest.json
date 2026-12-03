@@ -302,6 +302,14 @@
 			"premise": "data72.rifps",
 			"conclusion": "data72.nq",
 			"base": "http://example.com/"
+		}, {
+			"name": "data73",
+			"desription": "Test configuration of prefix",
+			"@type": "PositiveEntailment",
+			"premise": "data73.rifps",
+			"conclusion": "data73.nq",
+			"prefix": "ex=http://example.com/",
+			"base": "http://example.com/"
 		}
 	]
 }

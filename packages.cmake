@@ -26,3 +26,10 @@ FetchContent_Declare(
 )
 
 FetchContent_MakeAvailable(hashtable)
+
+FetchContent_Declare(
+	CIriHelper
+	GIT_REPOSITORY https://github.com/WhiteGobo/CIriHelper.git
+	FIND_PACKAGE_ARGS
+)
+FetchContent_MakeAvailable(CIriHelper)

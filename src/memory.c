@@ -782,6 +782,7 @@ Atom* Atom_new(Term* op, Termlist* args){
 }
 
 Atom* Uniterm_to_Atom(Uniterm* old){
+	if(old == NULL) return NULL;
 	Atom* ret = malloc(sizeof(Atom));
 	if (ret == NULL){
 		fprintf(stderr, "CRITICAL ERROR: malloc failed\n");

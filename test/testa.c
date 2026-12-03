@@ -1,6 +1,7 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <getopt.h>
+#include <string.h>
 #include "CInterfaceRIF.h"
 
 #include "BasicRDFGraphComparator.h"
@@ -8,8 +9,13 @@
 
 static char *premisefile = NULL;
 static char *conclusionfile = NULL;
+static const char* prefix_label = NULL;
+static const char* prefix_iri = NULL;
+static size_t prefix_label_l = 0;
+static size_t prefix_iri_l = 0;
 static const char* baseiri = NULL;
 
+static bool register_prefix(const char* optarg);
 static int parse_args(int argc, char *argv[]);
 static int compare_data();
 static char* load_input_into_memory(const char* filepath);
@@ -40,6 +46,7 @@ static struct option parse_options[] = {
 	{"premise", required_argument, NULL, 'i'},
 	{"conclusion", required_argument, NULL, 'o'},
 	{"base", required_argument, NULL, 'b'},
+	{"prefix", required_argument, NULL, 'p'},
         {NULL, 0, NULL, 0}
 };
 
@@ -47,6 +54,7 @@ static int parse_args(int argc, char *argv[]){
 	int err = 0;
 	int c = 0;
 	int option_index;
+	const char* tmp;
 	while(c != -1){
 		c = getopt_long(argc, argv, "",
 				parse_options, &option_index);
@@ -61,6 +69,11 @@ static int parse_args(int argc, char *argv[]){
 				break;
 			case 'b':
 				baseiri = optarg;
+				break;
+			case 'p':
+				if(!register_prefix(optarg)){
+					err = 1;
+				}
 				break;
 			default:
 				fprintf(stderr, "unrecognized argument\n");
@@ -91,6 +104,16 @@ static int compare_data()
 
 	if(baseiri != NULL){
 		rifparser = RIFPSParser_set_base(rifparser, baseiri);
+	}
+	if(prefix_label != NULL && prefix_iri != NULL){
+		char *tmplabel, *tmpiri;
+		tmplabel = malloc(prefix_label_l + 1);
+		tmpiri = malloc(prefix_iri_l + 1);
+		sprintf(tmplabel, "%.*s", prefix_label_l, prefix_label);
+		strcpy(tmpiri, prefix_iri);
+		rifparser = RIFPSParser_set_prefix(rifparser, tmplabel, tmpiri);
+		free(tmplabel);
+		free(tmpiri);
 	}
 
 	premise = load_input_into_memory(premisefile);
@@ -166,6 +189,22 @@ static void fprintf_rdfterm(FILE* f, const char* value, const char* suffix, uint
 			fprintf(f, "\"%s\"@@%s", value, suffix);
 			break;
 	}
+}
+static bool register_prefix(const char* optarg){
+	const char* tmp;
+	tmp = strchr(optarg, '=');
+	if(tmp == NULL){
+		fprintf(stderr, "prefix argument not valid"
+				"(expects '='): %s\n", optarg);
+		return false;
+	}
+	prefix_label = optarg;
+	prefix_label_l = tmp - optarg;
+	prefix_iri = tmp + 1;
+	prefix_iri_l = strlen(prefix_iri);
+	fprintf(stderr, "Found prefix %.*s: <%s>\n", prefix_label_l,
+						prefix_label, prefix_iri);
+	return true;
 }
 
 static int8_t my_handler(

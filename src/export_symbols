@@ -2,6 +2,7 @@
     global:
         free_RIFPSParser;
 	RIFPSParser_set_base;
+	RIFPSParser_set_prefix;
 	parse_rifps;
     local:
         *;    # Hide all other symbols
