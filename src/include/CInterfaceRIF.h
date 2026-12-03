@@ -42,6 +42,8 @@ void free_RIFPSParser(RIFPSParser*);
 RIFPSParser* RIFPSParser_set_base(RIFPSParser* config, const char*);
 RIFPSParser* RIFPSParser_set_prefix(RIFPSParser* x, const char* abbrevation, const char* prefix);
 
+bool RIFPSParser_iterate_over_prefixes(RIFPSParser*, bool (*iter_function)(const char*, const char*, void*), void* user);
+
 int64_t parse_rifps(const char *input, TripleHandler hook, void* hook_data, RIFPSParser* config);
 
 #ifdef __cplusplus

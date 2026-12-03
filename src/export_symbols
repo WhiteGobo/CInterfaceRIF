@@ -3,6 +3,7 @@
         free_RIFPSParser;
 	RIFPSParser_set_base;
 	RIFPSParser_set_prefix;
+	RIFPSParser_iterate_over_prefixes;
 	parse_rifps;
     local:
         *;    # Hide all other symbols

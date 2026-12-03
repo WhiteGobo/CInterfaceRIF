@@ -639,3 +639,9 @@ static char* cpy_string(const char* x){
 	strcpy(ret, x);
 	return ret;
 }
+
+bool RIFPSParser_iterate_over_prefixes(RIFPSParser* x, bool (*iter_function)(const char*, const char*, void*), void* user)
+{
+	if(x == NULL) return true;
+	return PrefixMap_iterate(x->prefixes, iter_function, user);
+}

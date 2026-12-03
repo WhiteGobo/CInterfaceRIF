@@ -1,4 +1,6 @@
 include(CTest)
+
+include(test_prefixes.cmake)
 include(tools.cmake)
 
 add_executable(CInterfaceRIF_testdriverA
