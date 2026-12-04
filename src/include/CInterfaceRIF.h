@@ -38,6 +38,7 @@ typedef struct rifpsParser RIFPSParser;
 extern "C" {
 #endif
 
+RIFPSParser* RIFPSParser_new();
 void free_RIFPSParser(RIFPSParser*);
 RIFPSParser* RIFPSParser_set_base(RIFPSParser* config, const char*);
 RIFPSParser* RIFPSParser_set_prefix(RIFPSParser* x, const char* abbrevation, const char* prefix);

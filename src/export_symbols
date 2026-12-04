@@ -1,5 +1,6 @@
 {
     global:
+        RIFPSParser_new;
         free_RIFPSParser;
 	RIFPSParser_set_base;
 	RIFPSParser_set_prefix;
