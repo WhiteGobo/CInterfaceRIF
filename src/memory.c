@@ -618,12 +618,23 @@ void free_Formulalist(Formulalist* x){
 }
 
 Formula* Formula_new_frame(Term* object, Slotlist* slots){
+	if(object == NULL || slots == NULL){
+		//TODO free object and slots
+		return NULL;
+	}
 	Formula* ret = malloc(sizeof(Formula));
+	if(ret == NULL){
+		return NULL;
+	}
 	ret->type = FORMULA_FRAME;
 	ret->frame = Frame_new(object, slots);
 	return ret;
 }
 Formula* Formula_new_member(Term* instance, Term* class){
+	if(instance == NULL || class == NULL){
+		//TODO free instance and class
+		return NULL;
+	}
 	Formula* ret = malloc(sizeof(Formula));
 	ret->type = FORMULA_MEMBER;
 	ret->member = Member_new(instance, class);
@@ -631,7 +642,14 @@ Formula* Formula_new_member(Term* instance, Term* class){
 }
 
 Member* Member_new(Term* instance, Term* class){
+	if(instance == NULL || class == NULL){
+		//TODO free instance class
+		return NULL;
+	}
 	Member* ret =  malloc(sizeof(Member));
+	if(ret == NULL){
+		return NULL;
+	}
 	ret->instance = instance;
 	ret->class = class;
 	ret->meta = Meta_new();
@@ -639,6 +657,10 @@ Member* Member_new(Term* instance, Term* class){
 }
 
 Formula* Formula_new_subclass(Term* sub, Term* super){
+	if(sub== NULL || super == NULL){
+		//TODO free sub super
+		return NULL;
+	}
 	Formula* ret = malloc(sizeof(Formula));
 	ret->type = FORMULA_SUBCLASS;
 	ret->subclass = malloc(sizeof(Subclass));
@@ -648,6 +670,10 @@ Formula* Formula_new_subclass(Term* sub, Term* super){
 	return ret;
 }
 Formula* Formula_new_equal(Term* left, Term* right){
+	if(left == NULL || right == NULL){
+		//TODO free left right
+		return NULL;
+	}
 	Formula* ret = malloc(sizeof(Formula));
 	ret->type = FORMULA_EQUAL;
 	ret->equal = malloc(sizeof(Equal));
@@ -658,6 +684,7 @@ Formula* Formula_new_equal(Term* left, Term* right){
 }
 
 Formula* Formula_new_ineg(Formula* formula){
+	if(formula == NULL) return NULL;
 	Formula* ret = malloc(sizeof(Formula));
 	ret->type = FORMULA_INEG;
 	ret->ineg = malloc(sizeof(Ineg));
@@ -667,6 +694,7 @@ Formula* Formula_new_ineg(Formula* formula){
 }
 
 Formula* Formula_new_and(Formulalist* formulalist){
+	if(formulalist == NULL) return NULL;
 	Formula* ret = malloc(sizeof(Formula));
 	ret->type = FORMULA_AND;
 	ret->and = malloc(sizeof(And));
@@ -676,6 +704,7 @@ Formula* Formula_new_and(Formulalist* formulalist){
 }
 
 Formula* Formula_new_or(Formulalist* formulalist){
+	if(formulalist == NULL) return NULL;
 	Formula* ret = malloc(sizeof(Formula));
 	ret->type = FORMULA_OR;
 	ret->or = malloc(sizeof(Or));
@@ -685,6 +714,7 @@ Formula* Formula_new_or(Formulalist* formulalist){
 }
 
 Formula* Formula_new_external(Atom* atom){
+	if(atom == NULL) return NULL;
 	Formula* ret = malloc(sizeof(Formula));
 	ret->type = FORMULA_EXTERNAL;
 	ret->external = malloc(sizeof(External));
@@ -724,6 +754,10 @@ Formula* Formula_from_frame(Frame* frame){
 }
 
 Formula* Formula_new_exists(Varlist* vars, Formula* formula){
+	//TODO check vars?
+	if(formula == NULL){
+		return NULL;
+	}
 	Formula* ret = malloc(sizeof(Formula));
 	ret->type = FORMULA_EXISTS;
 	ret->exists = malloc(sizeof(Exists));
@@ -771,6 +805,10 @@ void free_Formula(Formula* x){
 }
 
 Atom* Atom_new(Term* op, Termlist* args){
+	//check args?
+	if(op == NULL){
+		return NULL;
+	}
 	Atom* atom = malloc(sizeof(Atom));
 	if (atom == NULL){
 		fprintf(stderr, "CRITICAL ERROR: malloc failed\n");
@@ -796,6 +834,10 @@ Atom* Uniterm_to_Atom(Uniterm* old){
 }
 
 Frame* Frame_new(Term* object, Slotlist* slots){
+	//TODO check slots?
+	if(object == NULL){
+		return NULL;
+	}
 	Frame* ret = malloc(sizeof(Frame));
 	ret->object = object;
 	ret->slots = slots;
