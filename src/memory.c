@@ -971,6 +971,7 @@ void free_Expr(Expr* x){
 }
 
 Term* Const_to_Term(Const* term){
+	if(term == NULL) return NULL;
 	Term* ret = malloc(sizeof(Term));
 	ret->type = term->type;
 	ret->value = term->value;
