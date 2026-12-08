@@ -471,7 +471,7 @@ int yyerror(const char *s)
 	extern int yylineno;	// defined and maintained in lex.c
 	extern char *yytext;	// defined and maintained in lex.c
 	fprintf(stderr, "ERROR at symbol %s on line %d with \"%s\"\n",
-			yytext, yylineno, s);
+			yytext, yylineno+1, s);
 	return 1;
 }
 
