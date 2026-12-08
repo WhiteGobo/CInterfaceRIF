@@ -495,9 +495,6 @@ int64_t parse_rifps(const char *input, TripleHandler hook, void* hook_data, RIFP
 	if(prefix_map == NULL){
 		prefix_map = PrefixMap_new();
 	}
-	fprintf(stderr, "prefixes at start: ");
-	fprintf_PrefixMap(stderr, prefix_map);
-	fprintf(stderr, "\n");
 
 	yyin = myfile;
 	err = yyparse();
@@ -603,9 +600,6 @@ RIFPSParser* RIFPSParser_set_prefix(RIFPSParser* x, const char* label, const cha
 		x->prefixes = PrefixMap_new();
 	}
 	err = PrefixMap_set_prefix_a(x->prefixes, label, iri);
-	fprintf(stderr, "RIFPSParser after set prefix: ");
-	fprintf_PrefixMap(stderr, x->prefixes);
-	fprintf(stderr, "\n");
 	return x;
 }
 
