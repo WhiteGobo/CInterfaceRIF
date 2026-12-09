@@ -27,8 +27,8 @@ Const* expand_curie(const char* prefix, size_t prefix_len, const char* suffix, s
 Meta* generate_meta_from_curie(const char* prefix, size_t prefix_len, const char* suffix, size_t suffix_len);
 
 
-int yyerror(yyscan_t scanner, const char *s);
 extern void tidy_up_lexer();
+int yyerror(yyscan_t scanner, const char *s);
 
 static char* expand_iri(const char* x, size_t l);
 
@@ -488,7 +488,6 @@ int64_t parse_rifps(const char *input, TripleHandler hook, void* hook_data, RIFP
 {
 	yyscan_t scanner;
 	int err;
-	extern FILE* yyin;
 	FILE* myfile;
 
 	yylex_init ( &scanner );
@@ -509,7 +508,7 @@ int64_t parse_rifps(const char *input, TripleHandler hook, void* hook_data, RIFP
 	}
 
 	yyset_in(myfile, scanner);
-	//yyset_out(stderr, scanner);
+	yyset_out(stderr, scanner);
 	err = yyparse(scanner);
 	fclose(myfile);
 	my_triplehandler = NULL;

@@ -6,7 +6,7 @@
 
 __attribute__((visibility("hidden")))
 char* gen_string(const char*, size_t len);
-int yyerror(const char *s);
+int yyerror(yyscan_t scanner, const char *s);
 
 %}
 
@@ -61,8 +61,9 @@ curie ([A-Za-z][A-Za-z0-9]*)\:(<[^\x00-\x20<>"{}|^`\\]+>)
 	BEGIN(INITIAL);
 	return RPAREN;
 }
-<INITIAL>"Exists" { return EXISTS_T;}
-<INITIAL>"Document" { return DOCUMENT_T;}
+/* (?i:...) means case insensitive */
+<INITIAL>(?i:Exists) { return EXISTS_T;}
+<INITIAL>(?i:Document) { return DOCUMENT_T;}
 <INITIAL>"Forall" { return FORALL_T;}
 <INITIAL>{suchthat} { return SUCHTHAT_T;}
 <INITIAL>"Group" { return GROUP_T;}
@@ -193,7 +194,7 @@ curie ([A-Za-z][A-Za-z0-9]*)\:(<[^\x00-\x20<>"{}|^`\\]+>)
 }
 <iriref_type_literal>{irirefval} {}
 <iriref_type_literal>{whitespace} {
-	yyerror("Whitespace in IRI");
+	yyerror(yyscanner, "Whitespace in IRI");
 	yyterminate();
 }
 <iriref_type_literal>">" {
@@ -240,7 +241,12 @@ curie ([A-Za-z][A-Za-z0-9]*)\:(<[^\x00-\x20<>"{}|^`\\]+>)
 <INITIAL>"@" {return AT_T;}
 <INITIAL>"=" {return EQUAL_T;}
 
-"\n" {}
+{whitespace} {}
+
+. {
+	yyerror(yyscanner, "Unhandled symbol");
+	yyterminate();
+}
 
 %%
 
@@ -250,12 +256,12 @@ void tidy_up_lexer(){
 	//yylex_destroy();
 }
 
-int yyerror(const char *s)
+int yyerror(yyscan_t scanner, const char *s)
 {
-	//extern int yylineno;	// defined and maintained in lex.c
-	//extern char *yytext;	// defined and maintained in lex.c
-	//fprintf(stderr, "ERROR at symbol %s on line %d with \"%s\"\n",
-	//		yytext, yylineno, s);
+	int lineno = yyget_lineno(scanner);
+	char *text = yyget_text(scanner);
+	fprintf(stderr, "ERROR at symbol %s on line %d with \"%s\"\n",
+			text, lineno, s);
 	return 1;
 }
 
