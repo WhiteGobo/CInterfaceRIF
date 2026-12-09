@@ -310,6 +310,11 @@
 			"conclusion": "data73.nq",
 			"prefix": "ex=http://example.com/",
 			"base": "http://example.com/"
+		}, {
+			"name": "data74",
+			"desription": "Test rejection of syntax",
+			"@type": "NegativeSyntaxTest",
+			"premise": "data74.rifps"
 		}
 	]
 }

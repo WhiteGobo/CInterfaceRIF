@@ -14,10 +14,12 @@ static const char* prefix_iri = NULL;
 static size_t prefix_label_l = 0;
 static size_t prefix_iri_l = 0;
 static const char* baseiri = NULL;
+static bool fail_syntax = false;
 
 static bool register_prefix(const char* optarg);
 static int parse_args(int argc, char *argv[]);
 static int compare_data();
+static int test_fail_parsing();
 static char* load_input_into_memory(const char* filepath);
 static int8_t my_handler(
                 const char* subject, uint8_t subject_type,
@@ -26,6 +28,13 @@ static int8_t my_handler(
                 uint8_t object_type,
                 const char* graphid, uint8_t graph_type,
 		TripleStream *rif_triples);
+int8_t ignore_triples(
+                const char* subject, uint8_t subject_type,
+                const char* predicate,
+                const char* object, const char* object_suffix,
+                uint8_t object_type,
+                const char* graphid, uint8_t graph_type,
+                void* user);
 
 int main(int argc, char *argv[]){
 	int err;
@@ -33,7 +42,11 @@ int main(int argc, char *argv[]){
 	if (err != 0){
 		exit(EXIT_FAILURE);
 	}
-	err = compare_data();
+	if(fail_syntax){
+		err = test_fail_parsing();
+	} else {
+		err = compare_data();
+	}
 	switch(err){
 		case 0 :
 			exit(EXIT_SUCCESS);
@@ -47,6 +60,7 @@ static struct option parse_options[] = {
 	{"conclusion", required_argument, NULL, 'o'},
 	{"base", required_argument, NULL, 'b'},
 	{"prefix", required_argument, NULL, 'p'},
+	{"fail-syntax", no_argument, NULL, 's'},
         {NULL, 0, NULL, 0}
 };
 
@@ -75,6 +89,9 @@ static int parse_args(int argc, char *argv[]){
 					err = 1;
 				}
 				break;
+			case 's':
+				fail_syntax = true;
+				break;
 			default:
 				fprintf(stderr, "unrecognized argument\n");
 				err = 1;
@@ -85,13 +102,32 @@ static int parse_args(int argc, char *argv[]){
 		fprintf(stderr, "no premisepath given\n");
 		err = 1;
 	}
-	if (conclusionfile == NULL){
+	if (conclusionfile == NULL && !fail_syntax){
 		fprintf(stderr, "no conclusionpath given\n");
 		err = 1;
 	}
 	return err;
 }
 
+static int test_fail_parsing(){
+	int err;
+	char* premise;
+	RIFPSParser* rifparser = NULL;
+	premise = load_input_into_memory(premisefile);
+	if (premise == NULL) return 1;
+	err = parse_rifps(premise, ignore_triples, NULL, rifparser);
+	err = parse_rifps(premise, ignore_triples, NULL, rifparser);
+	free_RIFPSParser(rifparser);
+	free(premise);
+	switch(err){
+		case 0:
+			fprintf(stderr, "Parsing succeeded but "
+					"expected failure\n");
+			return 1;
+		default:
+			return 0;
+	}
+}
 
 static int compare_data()
 {
@@ -224,3 +260,12 @@ static int8_t my_handler(
 	append_TripleStream(subject, subject_type, predicate, object, object_suffix, object_type, graphid, graph_type, rif_triples);
 	return 0;
 }
+
+int8_t ignore_triples(
+                const char* subject, uint8_t subject_type,
+                const char* predicate,
+                const char* object, const char* object_suffix,
+                uint8_t object_type,
+                const char* graphid, uint8_t graph_type,
+                void* user)
+{}

@@ -24,10 +24,17 @@ foreach(x RANGE 0 ${range})
 
 	string(JSON id GET ${data} "name")
 	string(JSON premise GET ${data} "premise")
-	string(JSON conclusion GET ${data} "conclusion")
-	set(premise_file "${tmpbase}/${premise}")
-	set(conclusion_file "${tmpbase}/${conclusion}")
 	set(testname "${testsuffix}${id}")
+	set(premise_file "${tmpbase}/${premise}")
+	string(JSON testtype GET ${data} "@type")
+	if(testtype STREQUAL "NegativeSyntaxTest")
+		list(APPEND extras "--fail-syntax")
+	endif()
+	string(JSON conclusion ERROR_VARIABLE finderror
+		GET ${data} "conclusion")
+	if(conclusion)
+		list(APPEND extras "--conclusion;${tmpbase}/${conclusion}")
+	endif()
 	string(JSON baseiri ERROR_VARIABLE finderror GET ${data} "base")
 	if(baseiri)
 		list(APPEND extras "--base;${baseiri}")
@@ -40,7 +47,6 @@ foreach(x RANGE 0 ${range})
 	add_test(NAME "${testname}" COMMAND CInterfaceRIF_testdriverA
 		ARGS
 		"--premise" "${premise_file}"
-		"--conclusion" "${conclusion_file}"
 		${extras}
 	)
 	set_property(TEST ${testname} PROPERTY LABELS "CInterfaceRIF")
