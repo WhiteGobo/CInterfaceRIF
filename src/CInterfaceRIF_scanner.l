@@ -5,10 +5,24 @@
 #include "CInterfaceRIF_parser.h"
 
 __attribute__((visibility("hidden")))
-int yyerror(const char *s);
 char* gen_string(const char*, size_t len);
+int yyerror(const char *s);
 
 %}
+
+%option yylineno noyywrap
+
+/* reentrant
+	combine with "%define api.pure full" in ..-parser.y
+	enables use of yyscan_t
+	
+	See for bison: `https://trofi.github.io/posts/256-porting-to-pure-bison-api.html`_
+*/
+%option reentrant
+
+/* bridging last yytype at base point */
+%option bison-bridge
+%option header-file="CInterfaceRIF_scanner.h"
 
 float [0-9]*[.][0-9]+
 floatlike [0-9]+[.]
@@ -34,13 +48,13 @@ curie ([A-Za-z][A-Za-z0-9]*)\:(<[^\x00-\x20<>"{}|^`\\]+>)
 }
 <PREFIX>"(" { return LPAREN; }
 <PREFIX>{pname} {
-	yylval.triplestring.first = yytext;
-	yylval.triplestring.len_first = yyleng;
+	yylval->triplestring.first = yytext;
+	yylval->triplestring.len_first = yyleng;
 	return NAME_T;
 }
 <PREFIX>{anglebrackiri} {
-	yylval.triplestring.first = yytext + 1;
-	yylval.triplestring.len_first = yyleng - 2;
+	yylval->triplestring.first = yytext + 1;
+	yylval->triplestring.len_first = yyleng - 2;
 	return ANGLEBRACKIRI_T;
 }
 <PREFIX>")" {
@@ -72,108 +86,108 @@ curie ([A-Za-z][A-Za-z0-9]*)\:(<[^\x00-\x20<>"{}|^`\\]+>)
 
 
 <INITIAL>{anglebrackiri} {
-	yylval.triplestring.first = yytext + 1;
-	yylval.triplestring.len_first = yyleng - 2;
+	yylval->triplestring.first = yytext + 1;
+	yylval->triplestring.len_first = yyleng - 2;
 	return ANGLEBRACKIRI_T;
 }
 <INITIAL>{curieprefix} {
-	yylval.triplestring.first = yytext;
-	yylval.triplestring.len_first = yyleng - 1;
+	yylval->triplestring.first = yytext;
+	yylval->triplestring.len_first = yyleng - 1;
 	BEGIN(curiesuffix);
 }
 <curiesuffix>"\n" {
-	yylval.triplestring.second = NULL;
-	yylval.triplestring.len_second = 0;
+	yylval->triplestring.second = NULL;
+	yylval->triplestring.len_second = 0;
 	BEGIN(INITIAL);
-	yylineno+=1;
+	//yylineno+=1;
 	return CURIE_T;
 }
 <curiesuffix>{whitespace} {
-	yylval.triplestring.second = NULL;
-	yylval.triplestring.len_second = 0;
+	yylval->triplestring.second = NULL;
+	yylval->triplestring.len_second = 0;
 	BEGIN(INITIAL);
 	return CURIE_T;
 }
 <curiesuffix>{pname} {
-	yylval.triplestring.second = yytext;
-	yylval.triplestring.len_second = yyleng;
+	yylval->triplestring.second = yytext;
+	yylval->triplestring.len_second = yyleng;
 	BEGIN(INITIAL);
 	return CURIE_T;
 }
 <INITIAL>{float} {
-	yylval.triplestring.first = yytext;
-	yylval.triplestring.len_first = yyleng;
+	yylval->triplestring.first = yytext;
+	yylval->triplestring.len_first = yyleng;
 	return FLOAT_T;
 }
 <INITIAL>{floatlike} {
-	yylval.triplestring.first = yytext;
-	yylval.triplestring.len_first = yyleng;
+	yylval->triplestring.first = yytext;
+	yylval->triplestring.len_first = yyleng;
 	return FLOAT_T;
 }
 <INITIAL>{digit} {
-	yylval.triplestring.first = yytext;
-	yylval.triplestring.len_first = yyleng;
+	yylval->triplestring.first = yytext;
+	yylval->triplestring.len_first = yyleng;
 	return INT_T;
 }
 <INITIAL>"_" {
-	yylval.triplestring.first = yytext + 1;
+	yylval->triplestring.first = yytext + 1;
 	BEGIN(local);
 }
 <local>{pname} {
-	yylval.triplestring.len_first = yyleng;
+	yylval->triplestring.len_first = yyleng;
 	BEGIN(INITIAL);
 	return LOCAL_T;
 }
 <INITIAL>{variable} {
-	yylval.triplestring.first = yytext + 1;
-	yylval.triplestring.len_first = yyleng - 1;
+	yylval->triplestring.first = yytext + 1;
+	yylval->triplestring.len_first = yyleng - 1;
 	return VAR_T;
 }
 <INITIAL>"\"" {
-	yylval.triplestring.first = yytext + 1;
-	yylval.triplestring.len_first = 0;
+	yylval->triplestring.first = yytext + 1;
+	yylval->triplestring.len_first = 0;
 	BEGIN(doublequotedstring);
 }
 <doublequotedstring>{doublequotedstringval} {
-	yylval.triplestring.len_first += yyleng;
+	yylval->triplestring.len_first += yyleng;
 }
 <INITIAL>"\'" {
-	yylval.triplestring.first = yytext + 1;
-	yylval.triplestring.len_first = 0;
+	yylval->triplestring.first = yytext + 1;
+	yylval->triplestring.len_first = 0;
 	BEGIN(singlequotedstring);
 }
 <singlequotedstring>{singlequotedstringval} {
-	yylval.triplestring.len_first += yyleng;
+	yylval->triplestring.len_first += yyleng;
 }
 <doublequotedstring>"\"^^<" {
-	yylval.triplestring.second = yytext + 4;
+	yylval->triplestring.second = yytext + 4;
 	BEGIN(iriref_type_literal);
 }
 <singlequotedstring>"\'^^<" {
-	yylval.triplestring.len_first = yytext - yylval.triplestring.first;
-	yylval.triplestring.second = yytext + 4;
+	yylval->triplestring.len_first = yytext - yylval->triplestring.first;
+	yylval->triplestring.second = yytext + 4;
 	BEGIN(iriref_type_literal);
 }
 <doublequotedstring>"\"^^[A-Za-z]" {
-	yylval.triplestring.len_first = yytext - yylval.triplestring.first;
-	yylval.triplestring.second = yytext + 3;
+	yylval->triplestring.len_first = yytext - yylval->triplestring.first;
+	yylval->triplestring.second = yytext + 3;
 	BEGIN(symspace_prefix_type_literal);
 }
 <singlequotedstring>"\'^^[A-Za-Z]" {
-	yylval.triplestring.len_first = yytext - yylval.triplestring.first;
-	yylval.triplestring.second = yytext + 3;
+	yylval->triplestring.len_first = yytext - yylval->triplestring.first;
+	yylval->triplestring.second = yytext + 3;
 	BEGIN(symspace_prefix_type_literal);
 }
 <symspace_prefix_type_literal>{pname} {
-	yylval.triplestring.len_first += yyleng;
+	yylval->triplestring.len_first += yyleng;
 }
 <symspace_prefix_type_literal>":" {
-	yylval.triplestring.len_second = yytext - yylval.triplestring.second;
-	yylval.triplestring.third = yytext + 1;
+	yylval->triplestring.len_second = yytext - yylval->triplestring.second;
+	yylval->triplestring.third = yytext + 1;
 	BEGIN(symspace_suffix_type_literal);
 }
 <symspace_suffix_type_literal>{pname} {
-	yylval.triplestring.len_third = yyleng;
+	yylval->triplestring.len_third = yyleng;
 	BEGIN(INITIAL);
 	return SYMSPACE_TYPED_UNICODESTRING_T;
 }
@@ -183,33 +197,33 @@ curie ([A-Za-z][A-Za-z0-9]*)\:(<[^\x00-\x20<>"{}|^`\\]+>)
 	yyterminate();
 }
 <iriref_type_literal>">" {
-	yylval.triplestring.len_second = yytext - yylval.triplestring.second;
+	yylval->triplestring.len_second = yytext - yylval->triplestring.second;
 	BEGIN(INITIAL);
 	return IRIREF_TYPED_UNICODESTRING_T;
 }
 <doublequotedstring>"\"@" {
-	yylval.triplestring.len_first = yytext - yylval.triplestring.first;
-	yylval.triplestring.second = yytext + 2;
+	yylval->triplestring.len_first = yytext - yylval->triplestring.first;
+	yylval->triplestring.second = yytext + 2;
 	BEGIN(lang_literal);
 }
 <singlequotedstring>"\'@" {
-	yylval.triplestring.len_first = yytext - yylval.triplestring.first;
-	yylval.triplestring.second = yytext + 2;
+	yylval->triplestring.len_first = yytext - yylval->triplestring.first;
+	yylval->triplestring.second = yytext + 2;
 	BEGIN(lang_literal);
 }
 <lang_literal>{pname} {
-	yylval.triplestring.len_second = yyleng;
+	yylval->triplestring.len_second = yyleng;
 	BEGIN(INITIAL);
 	return LANGED_UNICODESTRING_T;
 }
 
 <doublequotedstring>"\"" {
-	yylval.triplestring.len_first = yytext - yylval.triplestring.first;
+	yylval->triplestring.len_first = yytext - yylval->triplestring.first;
 	BEGIN(INITIAL);
 	return UNICODESTRING_T;
 }
 <singlequotedstring>"\'" {
-	yylval.triplestring.len_first = yytext - yylval.triplestring.first;
+	yylval->triplestring.len_first = yytext - yylval->triplestring.first;
 	BEGIN(INITIAL);
 	return UNICODESTRING_T;
 }
@@ -226,19 +240,23 @@ curie ([A-Za-z][A-Za-z0-9]*)\:(<[^\x00-\x20<>"{}|^`\\]+>)
 <INITIAL>"@" {return AT_T;}
 <INITIAL>"=" {return EQUAL_T;}
 
-"\n" {yylineno+=1;}
+"\n" {}
 
 %%
 
-int yywrap() { /* need this to avoid link problem */
-	return 1;
-}
-
 void tidy_up_lexer(){
 	//See https://stackoverflow.com/questions/43671389/minimal-bison-flex-generated-code-has-memory-leak
-	yy_delete_buffer(YY_CURRENT_BUFFER);
-	yylex_destroy();
-	yylineno=0;
+	//yy_delete_buffer(YY_CURRENT_BUFFER);
+	//yylex_destroy();
+}
+
+int yyerror(const char *s)
+{
+	//extern int yylineno;	// defined and maintained in lex.c
+	//extern char *yytext;	// defined and maintained in lex.c
+	//fprintf(stderr, "ERROR at symbol %s on line %d with \"%s\"\n",
+	//		yytext, yylineno, s);
+	return 1;
 }
 
 char* gen_string(const char* input, size_t length){
@@ -252,6 +270,7 @@ char* gen_string(const char* input, size_t length){
 	return ret;
 }
 
+/*
 void qqwe() {
     int token;
     do {
@@ -275,3 +294,4 @@ void qqwe() {
         }
     } while (token != 0);
 }
+*/

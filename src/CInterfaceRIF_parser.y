@@ -11,6 +11,8 @@
 #include "memory.h"
 #include <CIriHelper.h>
 #include <regex.h>
+#include "CInterfaceRIF_parser.h"
+#include "CInterfaceRIF_scanner.h"
 
 
 typedef struct rifpsParser {
@@ -25,13 +27,25 @@ Const* expand_curie(const char* prefix, size_t prefix_len, const char* suffix, s
 Meta* generate_meta_from_curie(const char* prefix, size_t prefix_len, const char* suffix, size_t suffix_len);
 
 
-int yyerror(const char *s);
-extern int yylex(void);
+int yyerror(yyscan_t scanner, const char *s);
 extern void tidy_up_lexer();
 
 static char* expand_iri(const char* x, size_t l);
 
 %}
+
+/* See `https://trofi.github.io/posts/256-porting-to-pure-bison-api.html`_ */
+
+%define api.pure full
+
+/* additional parameter for yyparse */
+%param {yyscan_t scanner}
+
+/* additional parameters given to yylex */
+%code requires {
+    typedef void * yyscan_t;
+}
+
 
 %union{
   Triplestring	triplestring;
@@ -61,7 +75,10 @@ static char* expand_iri(const char* x, size_t l);
   Importlist* vimportlist;
 }
 
+
+
 %start	statements
+
 
 %token	<triplestring>	LANGED_UNICODESTRING_T SYMSPACE_TYPED_UNICODESTRING_T IRIREF_TYPED_UNICODESTRING_T CURIE_T UNICODESTRING_T LOCAL_T ANGLEBRACKIRI_T FLOAT_T INT_T VAR_T NAME_T
 %token	LPAREN RPAREN LBRACKET RBRACKET COLON ARROW_T
@@ -407,7 +424,7 @@ const:
 	| CURIE_T {
 		$$ = expand_curie($1.first, $1.len_first,
 					$1.second, $1.len_second);
-		if ($$ == NULL) yyerror("Unknown prefix");
+		if ($$ == NULL) yyerror(scanner, "Unknown prefix");
 	}
 	| LANGED_UNICODESTRING_T {$$ = Const_new_LangLiteral($1.first, $1.len_first, $1.second, $1.len_second);}
 	| IRIREF_TYPED_UNICODESTRING_T {$$ = Const_new_TypedLiteral($1.first, $1.len_first, $1.second, $1.len_second);}
@@ -466,20 +483,15 @@ void send_formulalist(Formulalist* formulalist){
 	free_Formulalist(formulalist);
 }
 
-int yyerror(const char *s)
-{
-	extern int yylineno;	// defined and maintained in lex.c
-	extern char *yytext;	// defined and maintained in lex.c
-	fprintf(stderr, "ERROR at symbol %s on line %d with \"%s\"\n",
-			yytext, yylineno+1, s);
-	return 1;
-}
 
 int64_t parse_rifps(const char *input, TripleHandler hook, void* hook_data, RIFPSParser* config)
 {
+	yyscan_t scanner;
 	int err;
 	extern FILE* yyin;
 	FILE* myfile;
+
+	yylex_init ( &scanner );
 	prefix_map = NULL;
 	if (hook == NULL) return 1;
 	myfile = fmemopen((void*) input, strlen(input), "r");
@@ -496,8 +508,9 @@ int64_t parse_rifps(const char *input, TripleHandler hook, void* hook_data, RIFP
 		prefix_map = PrefixMap_new();
 	}
 
-	yyin = myfile;
-	err = yyparse();
+	yyset_in(myfile, scanner);
+	//yyset_out(stderr, scanner);
+	err = yyparse(scanner);
 	fclose(myfile);
 	my_triplehandler = NULL;
 	my_triplehandler_context = NULL;
@@ -509,7 +522,7 @@ int64_t parse_rifps(const char *input, TripleHandler hook, void* hook_data, RIFP
 	}
 	prefix_map = NULL;
 
-	yyin = NULL;
+	yylex_destroy(scanner);
 	tidy_up_lexer();
 	return err;
 }
