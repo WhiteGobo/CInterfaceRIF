@@ -38,7 +38,7 @@ pname ([A-Za-z][A-Za-z0-9]*)
 curieprefix ([A-Za-z][A-Za-z0-9]*\:)
 variable ([?][A-Za-z][A-Za-z0-9]*)
 suchthat (such[ \t]+that)
-curie ([A-Za-z][A-Za-z0-9]*)\:(<[^\x00-\x20<>"{}|^`\\]+>)
+pnlocal ([A-Za-z]([A-Za-z0-9-]*[A-Za-z0-9])?)
 
 
 %%
@@ -61,7 +61,6 @@ curie ([A-Za-z][A-Za-z0-9]*)\:(<[^\x00-\x20<>"{}|^`\\]+>)
 	BEGIN(INITIAL);
 	return RPAREN;
 }
-/* (?i:...) means case insensitive */
 <INITIAL>(?i:Exists) { return EXISTS_T;}
 <INITIAL>(?i:Document) { return DOCUMENT_T;}
 <INITIAL>"Forall" { return FORALL_T;}
@@ -109,7 +108,7 @@ curie ([A-Za-z][A-Za-z0-9]*)\:(<[^\x00-\x20<>"{}|^`\\]+>)
 	BEGIN(INITIAL);
 	return CURIE_T;
 }
-<curiesuffix>{pname} {
+<curiesuffix>{pnlocal} {
 	yylval->triplestring.second = yytext;
 	yylval->triplestring.len_second = yyleng;
 	BEGIN(INITIAL);
