@@ -168,13 +168,13 @@ pnlocal ([A-Za-z]([A-Za-z0-9-]*[A-Za-z0-9])?)
 	yylval->triplestring.second = yytext + 4;
 	BEGIN(iriref_type_literal);
 }
-<doublequotedstring>"\"^^[A-Za-z]" {
-	yylval->triplestring.len_first = yytext - yylval->triplestring.first;
+<doublequotedstring>(\"^^[A-Za-z]) {
+	yylval->triplestring.len_first = yytext - yylval->triplestring.first -1;
 	yylval->triplestring.second = yytext + 3;
 	BEGIN(symspace_prefix_type_literal);
 }
-<singlequotedstring>"\'^^[A-Za-Z]" {
-	yylval->triplestring.len_first = yytext - yylval->triplestring.first;
+<singlequotedstring>(\'^^[A-Za-z]) {
+	yylval->triplestring.len_first = yytext - yylval->triplestring.first -1;
 	yylval->triplestring.second = yytext + 3;
 	BEGIN(symspace_prefix_type_literal);
 }

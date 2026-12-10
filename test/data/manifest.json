@@ -141,67 +141,67 @@
 			"conclusion": "data24.nq"
 		}, {
 			"name": "data25",
-			"desription": "",
+			"desription": "do assert",
 			"@type": "PositiveEntailment",
 			"premise": "data25.rifps",
 			"conclusion": "data25.nq"
 		}, {
 			"name": "data26",
-			"desription": "",
+			"desription": "do retract",
 			"@type": "PositiveEntailment",
 			"premise": "data26.rifps",
 			"conclusion": "data26.nq"
 		}, {
 			"name": "data27",
-			"desription": "",
+			"desription": "do execute",
 			"@type": "PositiveEntailment",
 			"premise": "data27.rifps",
 			"conclusion": "data27.nq"
 		}, {
 			"name": "data28",
-			"desription": "",
+			"desription": "do modify",
 			"@type": "PositiveEntailment",
 			"premise": "data28.rifps",
 			"conclusion": "data28.nq"
 		}, {
 			"name": "data29",
-			"desription": "",
+			"desription": "do new",
 			"@type": "PositiveEntailment",
 			"premise": "data29.rifps",
 			"conclusion": "data29.nq"
 		}, {
 			"name": "data30",
-			"desription": "",
+			"desription": "do bind from frame",
 			"@type": "PositiveEntailment",
 			"premise": "data30.rifps",
 			"conclusion": "data30.nq"
 		}, {
 			"name": "data31",
-			"desription": "",
+			"desription": "do assert",
 			"@type": "PositiveEntailment",
 			"premise": "data31.rifps",
 			"conclusion": "data31.nq"
 		}, {
 			"name": "data32",
-			"desription": "",
+			"desription": "do retract frame",
 			"@type": "PositiveEntailment",
 			"premise": "data32.rifps",
 			"conclusion": "data32.nq"
 		}, {
 			"name": "data33",
-			"desription": "",
+			"desription": "do retract term",
 			"@type": "PositiveEntailment",
 			"premise": "data33.rifps",
 			"conclusion": "data33.nq"
 		}, {
 			"name": "data34",
-			"desription": "",
+			"desription": "do retract term with predicate",
 			"@type": "PositiveEntailment",
 			"premise": "data34.rifps",
 			"conclusion": "data34.nq"
 		}, {
 			"name": "data35",
-			"desription": "",
+			"desription": "do assert member",
 			"@type": "PositiveEntailment",
 			"premise": "data35.rifps",
 			"conclusion": "data35.nq"
@@ -211,6 +211,18 @@
 			"@type": "PositiveEntailment",
 			"premise": "data36.rifps",
 			"conclusion": "data36.nq"
+		}, {
+			"name": "data37",
+			"desription": "prefixed typed literal",
+			"@type": "PositiveEntailment",
+			"premise": "data37.rifps",
+			"conclusion": "data37.nq"
+		}, {
+			"name": "data38",
+			"desription": "typed literal",
+			"@type": "PositiveEntailment",
+			"premise": "data38.rifps",
+			"conclusion": "data38.nq"
 		}, {
 			"name": "data40",
 			"desription": "",

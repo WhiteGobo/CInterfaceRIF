@@ -1,0 +1,7 @@
+Document (
+  Prefix(xs <http://www.w3.org/2001/XMLSchema#>)
+  Prefix(ex <http://example.org/example#>)
+  Group (
+    ex:ok("2000-12-13-11:00"^^xs:date)
+  )
+)

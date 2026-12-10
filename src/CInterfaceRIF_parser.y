@@ -24,6 +24,11 @@ void send_formulalist(Formulalist* formulalist);
 void send_document(Document* document);
 void register_prefix(const char* prefix_name, size_t prefix_len, const char* baseiri, size_t baseiri_len);
 Const* expand_curie(const char* prefix, size_t prefix_len, const char* suffix, size_t suffix_len);
+static Const* typedliteral_with_curie_type(
+			const char* value, size_t value_len,
+			const char* prefix, size_t prefix_len,
+			const char* suffix, size_t suffix_len);
+
 Meta* generate_meta_from_curie(const char* prefix, size_t prefix_len, const char* suffix, size_t suffix_len);
 
 
@@ -428,7 +433,13 @@ const:
 	}
 	| LANGED_UNICODESTRING_T {$$ = Const_new_LangLiteral($1.first, $1.len_first, $1.second, $1.len_second);}
 	| IRIREF_TYPED_UNICODESTRING_T {$$ = Const_new_TypedLiteral($1.first, $1.len_first, $1.second, $1.len_second);}
-	| SYMSPACE_TYPED_UNICODESTRING_T {$$ = Const_new_TypedLiteral($1.first, $1.len_first, $1.second, $1.len_second);}
+	| SYMSPACE_TYPED_UNICODESTRING_T {
+		$$ = typedliteral_with_curie_type(
+			$1.first, $1.len_first,
+			$1.second, $1.len_second, $1.third, $1.len_third);
+		if ($$ == NULL) yyerror(scanner, "Unknown prefix");
+		//$$ = Const_new_TypedLiteral($1.first, $1.len_first, $1.second, $1.len_second);
+	}
 	| UNICODESTRING_T {
 		$$ = Const_new_Literal($1.first, $1.len_first);
 	}
@@ -562,6 +573,22 @@ static char* expand_iri(const char* x, size_t l){
 	if(ret == NULL) return NULL;
 	memcpy(ret, x, l);
 	ret[l] = '\0';
+	return ret;
+}
+
+static Const* typedliteral_with_curie_type(
+			const char* value, size_t value_len,
+			const char* prefix, size_t prefix_len,
+			const char* suffix, size_t suffix_len)
+{
+	Const* ret = NULL;
+	char* tmp = PrefixMap_expand(prefix_map,
+					prefix, prefix_len,
+					suffix, suffix_len);
+	if(tmp != NULL){
+		ret = Const_new_TypedLiteral(value, value_len, tmp, strlen(tmp));
+		free(tmp);
+	}
 	return ret;
 }
 
