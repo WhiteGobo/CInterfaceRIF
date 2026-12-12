@@ -9,7 +9,7 @@
 #include <stddef.h>
 #include <stdio.h>
 #include "memory.h"
-#include <CIriHelper.h>
+#include <CIriHelper_PrefixMap.h>
 #include <regex.h>
 #include "CInterfaceRIF_parser.h"
 #include "CInterfaceRIF_scanner.h"
