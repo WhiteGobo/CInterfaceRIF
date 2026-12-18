@@ -154,6 +154,7 @@ static int compare_data()
 
 	premise = load_input_into_memory(premisefile);
 	if (premise == NULL) return 1;
+	fprintf(stderr, "parse rifps\n");
 	err = parse_rifps(premise,
 			//(TripleHandler*) append_TripleStream, rif_triples,
 			(TripleHandler*)my_handler, rif_triples,
@@ -166,8 +167,10 @@ static int compare_data()
 		return 1;
 	}
 
+	fprintf(stderr, "parse compare triples\n");
 	err = nquads_parse_file(conclusionfile,
-			(TripleHandler*) append_TripleStream, check_triples);
+			//(TripleHandler*) append_TripleStream, check_triples);
+			(TripleHandler*)my_handler, check_triples);
 	if (err != 0){
 		fprintf(stderr, "Failed to parse nquads file: %s\n",
 				conclusionfile);

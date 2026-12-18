@@ -327,6 +327,12 @@
 			"desription": "Test rejection of syntax",
 			"@type": "NegativeSyntaxTest",
 			"premise": "data74.rifps"
+		}, {
+			"name": "data80",
+			"desription": "Test special characters in literals",
+			"@type": "PositiveEntailment",
+			"premise": "data80.rifps",
+			"conclusion": "data80.nq"
 		}
 	]
 }

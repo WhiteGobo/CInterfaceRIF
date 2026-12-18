@@ -40,6 +40,12 @@ variable ([?][A-Za-z][A-Za-z0-9]*)
 suchthat (such[ \t]+that)
 pnlocal ([A-Za-z]([A-Za-z0-9-]*[A-Za-z0-9])?)
 
+start2 [\xC1-\xDF]
+start3 [\xE0-\xEF]
+start4 [\xF0-\xF7]
+hex [a-zA-Z0-9]
+cont [\x80-\xBF]
+
 
 %%
 <INITIAL>{prefix} {
@@ -148,18 +154,27 @@ pnlocal ([A-Za-z]([A-Za-z0-9-]*[A-Za-z0-9])?)
 	yylval->triplestring.len_first = 0;
 	BEGIN(doublequotedstring);
 }
-<doublequotedstring>{doublequotedstringval} {
-	yylval->triplestring.len_first += yyleng;
-}
+<doublequotedstring>({start2}{cont})+ {}
+<doublequotedstring>({start3}{cont}{cont})+ {}
+<doublequotedstring>({start4}{cont}{cont}{cont})+ {}
+<doublequotedstring>([\x20\x21\x23-\x5B\x5D-\x7F])+ {}
+<doublequotedstring>(\\[\'\"\\nt])+ {}
+<doublequotedstring>(\\u{hex}{hex}{hex}{hex})+ {}
+<doublequotedstring>(\\U{hex}{hex}{hex}{hex}{hex}{hex}{hex}{hex})+ {}
 <INITIAL>"\'" {
 	yylval->triplestring.first = yytext + 1;
 	yylval->triplestring.len_first = 0;
 	BEGIN(singlequotedstring);
 }
-<singlequotedstring>{singlequotedstringval} {
-	yylval->triplestring.len_first += yyleng;
-}
+<singlequotedstring>({start2}{cont})+ {}
+<singlequotedstring>({start3}{cont}{cont})+ {}
+<singlequotedstring>({start4}{cont}{cont}{cont})+ {}
+<singlequotedstring>([\x20\x21\x23-\x26\x28-\x5B\x5D-\x7F])+ {}
+<singlequotedstring>(\\[\'\"\\nt]) {}
+<singlequotedstring>(\\u{hex}{hex}{hex}{hex})+ {}
+<singlequotedstring>(\\U{hex}{hex}{hex}{hex}{hex}{hex}{hex}{hex})+ {}
 <doublequotedstring>"\"^^<" {
+	yylval->triplestring.len_first = yytext - yylval->triplestring.first;
 	yylval->triplestring.second = yytext + 4;
 	BEGIN(iriref_type_literal);
 }
@@ -169,7 +184,7 @@ pnlocal ([A-Za-z]([A-Za-z0-9-]*[A-Za-z0-9])?)
 	BEGIN(iriref_type_literal);
 }
 <doublequotedstring>(\"^^[A-Za-z]) {
-	yylval->triplestring.len_first = yytext - yylval->triplestring.first -1;
+	yylval->triplestring.len_first = yytext - yylval->triplestring.first - 1;
 	yylval->triplestring.second = yytext + 3;
 	BEGIN(symspace_prefix_type_literal);
 }
