@@ -24,9 +24,9 @@ int yyerror(yyscan_t scanner, const char *s);
 %option bison-bridge
 %option header-file="CInterfaceRIF_scanner.h"
 
-float [0-9]*[.][0-9]+
-floatlike [0-9]+[.]
-digit [0-9]+
+float [+-]?[0-9]*[.][0-9]+
+floatlike [+-]?[0-9]+[.]
+digit [+-]?[0-9]+
 whitespace [ \t\n]+
 
 irirefval [^\x00-\x20<>"{}|^`\\]+

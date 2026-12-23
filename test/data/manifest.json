@@ -224,6 +224,12 @@
 			"premise": "data38.rifps",
 			"conclusion": "data38.nq"
 		}, {
+			"name": "data39",
+			"desription": "test negative and positive integers and decimals",
+			"@type": "PositiveEntailment",
+			"premise": "data39.rifps",
+			"conclusion": "data39.nq"
+		}, {
 			"name": "data40",
 			"desription": "",
 			"@type": "PositiveEntailment",
