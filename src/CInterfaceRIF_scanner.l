@@ -226,7 +226,7 @@ cont [\x80-\xBF]
 	yylval->triplestring.second = yytext + 2;
 	BEGIN(lang_literal);
 }
-<lang_literal>{pname} {
+<lang_literal>([a-zA-Z]{1,8}(-[a-zA-Z0-9]{1,8})*) {
 	yylval->triplestring.len_second = yyleng;
 	BEGIN(INITIAL);
 	return LANGED_UNICODESTRING_T;
