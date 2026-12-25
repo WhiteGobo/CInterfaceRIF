@@ -290,6 +290,12 @@
 			"premise": "data51.rifps",
 			"conclusion": "data51.nq"
 		}, {
+			"name": "data52",
+			"desription": "Test some datatype with prefix problem",
+			"@type": "PositiveEntailment",
+			"premise": "data52.rifps",
+			"conclusion": "data52.nq"
+		}, {
 			"name": "data60",
 			"desription": "Test meta simple iri",
 			"@type": "PositiveEntailment",

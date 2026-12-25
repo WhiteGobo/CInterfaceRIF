@@ -184,18 +184,16 @@ cont [\x80-\xBF]
 	BEGIN(iriref_type_literal);
 }
 <doublequotedstring>(\"^^[A-Za-z]) {
-	yylval->triplestring.len_first = yytext - yylval->triplestring.first - 1;
+	yylval->triplestring.len_first = yytext - yylval->triplestring.first;
 	yylval->triplestring.second = yytext + 3;
 	BEGIN(symspace_prefix_type_literal);
 }
 <singlequotedstring>(\'^^[A-Za-z]) {
-	yylval->triplestring.len_first = yytext - yylval->triplestring.first -1;
+	yylval->triplestring.len_first = yytext - yylval->triplestring.first;
 	yylval->triplestring.second = yytext + 3;
 	BEGIN(symspace_prefix_type_literal);
 }
-<symspace_prefix_type_literal>{pname} {
-	yylval->triplestring.len_first += yyleng;
-}
+<symspace_prefix_type_literal>{pname} {}
 <symspace_prefix_type_literal>":" {
 	yylval->triplestring.len_second = yytext - yylval->triplestring.second;
 	yylval->triplestring.third = yytext + 1;
