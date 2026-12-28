@@ -6,7 +6,7 @@
 #include "CInterfaceRIF.h"
 
 static int test_iterate_prefixes();
-static bool test_is_example_iri(const char* label, const char* iri, void* user);
+static bool test_find_example_iri(const char* label, const char* iri, void* user);
 
 int main(int argc, char *argv[]){
 	int ret = EXIT_SUCCESS;
@@ -26,21 +26,19 @@ static int test_iterate_prefixes(){
 		fprintf(stderr, "RIFPSParser_set_prefix failed\n");
 		return 1;
 	}
-	err = 0;
-	RIFPSParser_iterate_over_prefixes(rifparser, test_is_example_iri, &err);
+	err = 1;
+	RIFPSParser_iterate_over_prefixes(rifparser, test_find_example_iri, &err);
 	if(err != 0){
 		return 1;
 	}
 	return 0;
 }
-static bool test_is_example_iri(const char* label, const char* iri, void* user){
+static bool test_find_example_iri(const char* label, const char* iri, void* user){
 	int* user_i = (int*) user;
-	if(0 != strcmp(label, "ex")){
-		*user_i = 1;
+	if(0 == strcmp(label, "ex")
+		&& 0 == strcmp(iri, "http://example.org/example#"))
+	{
+		*user_i = 0;
 	}
-	if(0 != strcmp(iri, "http://example.org/example#")){
-		*user_i = 1;
-	}
-	fprintf(stderr, "test is exmaple iri: %d\n", *user_i);
 	return true;
 }

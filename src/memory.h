@@ -43,6 +43,7 @@ typedef struct s_Uniterm Uniterm;
 typedef struct s_Atom Atom;
 typedef struct s_Expr Expr;
 typedef struct s_Frame Frame;
+typedef struct s_FrameList FrameList;
 typedef struct s_Member Member;
 typedef struct s_Subclass Subclass;
 typedef struct s_Equal Equal;
@@ -107,6 +108,11 @@ typedef enum {
 	TERM_LIST,
 	TERM_EXTERNAL,
 } RIFTERMTYPE;
+
+typedef enum {
+	META_SINGLE,
+	META_MULTI,
+} METATYPE;
 
 typedef enum {
 	ACTION_ASSERT,
@@ -228,6 +234,12 @@ typedef struct s_Frame {
 	Meta* meta;
 } Frame;
 
+typedef struct s_FrameList {
+	Frame* first;
+	FrameList* rest;
+	Meta* meta;
+} FrameList;
+
 typedef struct s_Member {
 	Term* instance;
 	Term* class;
@@ -312,9 +324,16 @@ typedef struct s_Varlist {
 	Meta* meta;
 } Varlist;
 
+//`https://www.w3.org/TR/2013/NOTE-rif-in-rdf-20130205/#The_.3Cid.3E_and_.3Cmeta.3E_Elements`_
 typedef struct s_Meta {
-	TERMTYPE id_type;
-	char* id;
+	METATYPE type;
+	size_t id;
+	char* id_iri;
+	char* id_local;
+	union {
+		Frame* frame;
+		FrameList* framelist;
+	}
 } Meta;
 
 
@@ -467,11 +486,13 @@ Formula* Formula_new_external(Atom*);
 void free_Formula(Formula*);
 Atom* Atom_new(Term*, Termlist*);
 Frame* Frame_new(Term*, Slotlist*);
+FrameList* FrameList_insert(FrameList*, Frame*);
 Member* Member_new(Term*, Term*);
 Atom* Uniterm_to_Atom(Uniterm*);
 Expr* Uniterm_to_Expr(Uniterm*);
 
 void free_Frame(Frame*);
+void free_FrameList(FrameList*);
 void free_Member(Member*);
 void free_Subclass(Subclass*);
 void free_Equal(Equal*);
@@ -558,8 +579,10 @@ void free_Varassignlist(Varassignlist*);
 void free_Varassign(Varassign*);
 
 
-Meta* Meta_new();
-Meta* Meta_new_iri(const char* iri, size_t len);
+Meta* Meta_new(char*, Frame*);
+Meta* Meta_new_list(char*, FrameList*);
+TERMTYPE Meta_get_id_type(Meta*);
+const char* Meta_get_id(Meta*);
 void free_Meta(Meta*);
 
 void fprintf_debug_const(FILE*, const Const*);
@@ -595,6 +618,7 @@ void And_add_meta(And* x, Meta* meta);
 void Or_add_meta(Or* x, Meta* meta);
 void External_add_meta(External* x, Meta* meta);
 void Group_add_meta(Group* x, Meta* meta);
+void Clause_add_meta(Clause* x, Meta* meta);
 
 
 ToRDF_Id Document_get_id(Document*);

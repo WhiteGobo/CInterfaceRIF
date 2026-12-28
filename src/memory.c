@@ -12,6 +12,7 @@
 
 #define _RIF_ "http://www.w3.org/2007/rif#"
 #define RIF_local _RIF_"local"
+#define RIF_iri _RIF_"iri"
 
 static size_t wanderid = 0;
 
@@ -23,7 +24,7 @@ Document* Document_new(Importlist* importlist, Group* group){
 	if(ret == NULL) return NULL;
 	ret->importlist = importlist;
 	ret->group = group;
-	ret->meta = Meta_new();
+	ret->meta = Meta_new(NULL, NULL);
 	return ret;
 }
 void free_Document(Document* x){
@@ -36,7 +37,7 @@ void free_Document(Document* x){
 Group* Group_new(Clauselist* sentences){
 	Group* ret = malloc(sizeof(Group));
 	ret->clauselist = sentences;
-	ret->meta = Meta_new();
+	ret->meta = Meta_new(NULL, NULL);
 	return ret;
 }
 void free_Group(Group* x){
@@ -104,7 +105,7 @@ Clause* Clause_new_frame(Term* object, Slotlist* slots){
 	ret->frame = malloc(sizeof(Frame));
 	ret->frame->object = object;
 	ret->frame->slots = slots;
-	ret->frame->meta = Meta_new();
+	ret->frame->meta = Meta_new(NULL, NULL);
 	return ret;
 }
 
@@ -116,7 +117,7 @@ Clause* Clause_new_forall(Varlist* varlist, Formulalist* formulalist, Clause* cl
 	ret->forall->varlist = varlist;
 	ret->forall->formulalist = formulalist;
 	ret->forall->clause = clause;
-	ret->forall->meta = Meta_new();
+	ret->forall->meta = Meta_new(NULL, NULL);
 	return ret;
 }
 
@@ -126,7 +127,7 @@ Clause* Clause_new_do(Varassignlist* varassignlist, Actionlist* actionlist){
 	ret->do_ = malloc(sizeof(Do));
 	ret->do_->varassignlist = varassignlist;
 	ret->do_->actionlist = actionlist;
-	ret->do_->meta = Meta_new();
+	ret->do_->meta = Meta_new(NULL, NULL);
 	return ret;
 }
 
@@ -136,7 +137,7 @@ Clause* Clause_new_prd_implies(Formula* trigger, Clause* action){
 	ret->implies = malloc(sizeof(Implies));
 	ret->implies->trigger = trigger;
 	ret->implies->action = action;
-	ret->implies->meta = Meta_new();
+	ret->implies->meta = Meta_new(NULL, NULL);
 	return ret;
 }
 
@@ -146,7 +147,7 @@ Clause* Clause_new_horn_implies(Formula* action, Formula* condition){
 	ret->horn_clause = malloc(sizeof(HornClause));
 	ret->horn_clause->condition = condition;
 	ret->horn_clause->action = action;
-	ret->horn_clause->meta = Meta_new();
+	ret->horn_clause->meta = Meta_new(NULL, NULL);
 	return ret;
 }
 
@@ -220,7 +221,7 @@ Clauselist* Clauselist_insert(Clauselist* rest, Clause* first){
 	}
 	ret->first = first;
 	ret->rest = rest;
-	ret->meta = Meta_new();
+	ret->meta = Meta_new(NULL, NULL);
 	return ret;
 }
 
@@ -241,9 +242,9 @@ Varassign* Varassign_new_create(const char* name, size_t len_name){
 	Varassign* ret = malloc(sizeof(Varassign));
 	ret->var = Var_new(name, len_name);
 	ret->type = VARASSIGN_CREATE;
-	ret->meta_first = Meta_new();
-	ret->meta_second = Meta_new();
-	ret->new = Meta_new();
+	ret->meta_first = Meta_new(NULL, NULL);
+	ret->meta_second = Meta_new(NULL, NULL);
+	ret->new = Meta_new(NULL, NULL);
 	return ret;
 }
 
@@ -252,8 +253,8 @@ Varassign* Varassign_new_retrieve(const char* name, size_t len_name, Frame* fram
 	ret->type = VARASSIGN_RETRIEVE;
 	ret->var = Var_new(name, len_name);
 	ret->frame = frame;
-	ret->meta_first = Meta_new();
-	ret->meta_second = Meta_new();
+	ret->meta_first = Meta_new(NULL, NULL);
+	ret->meta_second = Meta_new(NULL, NULL);
 	return ret;
 }
 Varassignlist* Varassignlist_insert(Varassignlist* rest, Varassign* first){
@@ -268,7 +269,7 @@ Varassignlist* Varassignlist_insert(Varassignlist* rest, Varassign* first){
 	}
 	ret->first = first;
 	ret->rest = rest;
-	ret->meta = Meta_new();
+	ret->meta = Meta_new(NULL, NULL);
 	return ret;
 }
 void free_Varassignlist(Varassignlist* x){
@@ -314,7 +315,7 @@ Termlist* Termlist_insert(Termlist* rest, Term* first){
 	}
 	ret->first = first;
 	ret->rest = rest;
-	ret->meta = Meta_new();
+	ret->meta = Meta_new(NULL, NULL);
 	return ret;
 }
 
@@ -345,7 +346,7 @@ Actionlist* Actionlist_insert(Actionlist* rest, Action* first){
 	}
 	ret->first = first;
 	ret->rest = rest;
-	ret->meta = Meta_new();
+	ret->meta = Meta_new(NULL, NULL);
 	return ret;
 }
 void free_Actionlist(Actionlist* x){
@@ -363,7 +364,7 @@ Action* Action_new_assert_atom(Atom* atom){
 	Action* ret = malloc(sizeof(Action));
 	ret->type = ACTION_ASSERT;
 	ret->assert = Assert_new_atom(atom);
-	ret->meta = Meta_new();
+	ret->meta = Meta_new(NULL, NULL);
 	return ret;
 }
 
@@ -371,7 +372,7 @@ Assert* Assert_new_atom(Atom* atom){
 	Assert* ret = malloc(sizeof(Assert));
 	ret->type = ASSERT_ATOM;
 	ret->atom = atom;
-	ret->meta = Meta_new();
+	ret->meta = Meta_new(NULL, NULL);
 	return ret;
 }
 
@@ -379,7 +380,7 @@ Action* Action_new_assert_frame(Frame* frame){
 	Action* ret = malloc(sizeof(Action));
 	ret->type = ACTION_ASSERT;
 	ret->assert = Assert_new_frame(frame);
-	ret->meta = Meta_new();
+	ret->meta = Meta_new(NULL, NULL);
 	return ret;
 }
 
@@ -387,7 +388,7 @@ Assert* Assert_new_frame(Frame* frame){
 	Assert* ret = malloc(sizeof(Assert));
 	ret->type = ASSERT_FRAME;
 	ret->frame = frame;
-	ret->meta = Meta_new();
+	ret->meta = Meta_new(NULL, NULL);
 	return ret;
 }
 
@@ -395,7 +396,7 @@ Action* Action_new_assert_member(Member* member){
 	Action* ret = malloc(sizeof(Action));
 	ret->type = ACTION_ASSERT;
 	ret->assert = Assert_new_member(member);
-	ret->meta = Meta_new();
+	ret->meta = Meta_new(NULL, NULL);
 	return ret;
 }
 
@@ -403,7 +404,7 @@ Assert* Assert_new_member(Member* member){
 	Assert* ret = malloc(sizeof(Assert));
 	ret->type = ASSERT_MEMBER;
 	ret->member = member;
-	ret->meta = Meta_new();
+	ret->meta = Meta_new(NULL, NULL);
 	return ret;
 }
 
@@ -428,7 +429,7 @@ Action* Action_new_retract_atom(Atom* atom){
 	Action* ret = malloc(sizeof(Action));
 	ret->type = ACTION_RETRACT;
 	ret->retract = Retract_new_atom(atom);
-	ret->meta = Meta_new();
+	ret->meta = Meta_new(NULL, NULL);
 	return ret;
 }
 
@@ -436,7 +437,7 @@ Retract* Retract_new_atom(Atom* atom){
 	Retract* ret = malloc(sizeof(Retract));
 	ret->type = RETRACT_ATOM;
 	ret->atom = atom;
-	ret->meta = Meta_new();
+	ret->meta = Meta_new(NULL, NULL);
 	return ret;
 }
 
@@ -444,7 +445,7 @@ Action* Action_new_retract_frame(Frame* frame){
 	Action* ret = malloc(sizeof(Action));
 	ret->type = ACTION_RETRACT;
 	ret->retract = Retract_new_frame(frame);
-	ret->meta = Meta_new();
+	ret->meta = Meta_new(NULL, NULL);
 	return ret;
 }
 
@@ -452,7 +453,7 @@ Retract* Retract_new_frame(Frame* frame){
 	Retract* ret = malloc(sizeof(Retract));
 	ret->type = RETRACT_FRAME;
 	ret->frame = frame;
-	ret->meta = Meta_new();
+	ret->meta = Meta_new(NULL, NULL);
 	return ret;
 }
 
@@ -460,14 +461,14 @@ Action* Action_new_retract_object(Term* object){
 	Action* ret = malloc(sizeof(Action));
 	ret->type = ACTION_RETRACT;
 	ret->retract = Retract_new_object(object);
-	ret->meta = Meta_new();
+	ret->meta = Meta_new(NULL, NULL);
 	return ret;
 }
 Retract* Retract_new_object(Term* object){
 	Retract* ret = malloc(sizeof(Retract));
 	ret->type = RETRACT_OBJECT;
 	ret->object = object;
-	ret->meta = Meta_new();
+	ret->meta = Meta_new(NULL, NULL);
 	return ret;
 }
 
@@ -475,7 +476,7 @@ Action* Action_new_retract_object_property(Term* object, Term* property){
 	Action* ret = malloc(sizeof(Action));
 	ret->type = ACTION_RETRACT;
 	ret->retract = Retract_new_object_property(object, property);
-	ret->meta = Meta_new();
+	ret->meta = Meta_new(NULL, NULL);
 	return ret;
 }
 
@@ -483,7 +484,7 @@ Retract* Retract_new_object_property(Term* object, Term* property){
 	Retract* ret = malloc(sizeof(Retract));
 	ret->type = RETRACT_OBJECT_PROPERTY;
 	ret->object_property = Termdublette_new(object, property);
-	ret->meta = Meta_new();
+	ret->meta = Meta_new(NULL, NULL);
 	return ret;
 }
 void free_Retract(Retract* x){
@@ -510,8 +511,8 @@ Termdublette* Termdublette_new(Term* object, Term* property){
 	Termdublette* ret = malloc(sizeof(Termdublette));
 	ret->object = object;
 	ret->property = property;
-	ret->meta = Meta_new();
-	ret->meta_second = Meta_new();
+	ret->meta = Meta_new(NULL, NULL);
+	ret->meta_second = Meta_new(NULL, NULL);
 	return ret;
 }
 void free_Termdublette(Termdublette* x){
@@ -527,7 +528,7 @@ Action* Action_new_modify_frame(Frame* frame){
 	Action* ret = malloc(sizeof(Action));
 	ret->type = ACTION_MODIFY;
 	ret->modify = Modify_new_frame(frame);
-	ret->meta = Meta_new();
+	ret->meta = Meta_new(NULL, NULL);
 	return ret;
 }
 
@@ -535,7 +536,7 @@ Action* Action_new_modify_frame(Frame* frame){
 Modify* Modify_new_frame(Frame* frame){
 	Modify* ret= malloc(sizeof(Modify));
 	ret->frame = frame;
-	ret->meta = Meta_new();
+	ret->meta = Meta_new(NULL, NULL);
 	return ret;
 }
 void free_Modify(Modify* x){
@@ -549,7 +550,7 @@ Action* Action_new_execute_atom(Atom* atom){
 	Action* ret = malloc(sizeof(Action));
 	ret->type = ACTION_EXECUTE;
 	ret->execute = Execute_new(atom);
-	ret->meta = Meta_new();
+	ret->meta = Meta_new(NULL, NULL);
 	return ret;
 }
 void free_Action(Action* x){
@@ -575,7 +576,7 @@ void free_Action(Action* x){
 Execute* Execute_new(Atom* atom){
 	Execute* ret = malloc(sizeof(Execute));
 	ret->atom = atom;
-	ret->meta = Meta_new();
+	ret->meta = Meta_new(NULL, NULL);
 	return ret;
 }
 
@@ -602,7 +603,7 @@ Formulalist* Formulalist_insert(Formulalist* rest, Formula* first){
 	}
 	ret->first = first;
 	ret->rest = rest;
-	ret->meta = Meta_new();
+	ret->meta = Meta_new(NULL, NULL);
 	return ret;
 }
 
@@ -652,7 +653,7 @@ Member* Member_new(Term* instance, Term* class){
 	}
 	ret->instance = instance;
 	ret->class = class;
-	ret->meta = Meta_new();
+	ret->meta = Meta_new(NULL, NULL);
 	return ret;
 }
 
@@ -666,7 +667,7 @@ Formula* Formula_new_subclass(Term* sub, Term* super){
 	ret->subclass = malloc(sizeof(Subclass));
 	ret->subclass->sub = sub;
 	ret->subclass->super = super;
-	ret->subclass->meta = Meta_new();
+	ret->subclass->meta = Meta_new(NULL, NULL);
 	return ret;
 }
 Formula* Formula_new_equal(Term* left, Term* right){
@@ -679,7 +680,7 @@ Formula* Formula_new_equal(Term* left, Term* right){
 	ret->equal = malloc(sizeof(Equal));
 	ret->equal->left = left;
 	ret->equal->right = right;
-	ret->equal->meta = Meta_new();
+	ret->equal->meta = Meta_new(NULL, NULL);
 	return ret;
 }
 
@@ -689,7 +690,7 @@ Formula* Formula_new_ineg(Formula* formula){
 	ret->type = FORMULA_INEG;
 	ret->ineg = malloc(sizeof(Ineg));
 	ret->ineg->formula = formula;
-	ret->ineg->meta = Meta_new();
+	ret->ineg->meta = Meta_new(NULL, NULL);
 	return ret;
 }
 
@@ -699,7 +700,7 @@ Formula* Formula_new_and(Formulalist* formulalist){
 	ret->type = FORMULA_AND;
 	ret->and = malloc(sizeof(And));
 	ret->and->formulalist = formulalist;
-	ret->and->meta = Meta_new();
+	ret->and->meta = Meta_new(NULL, NULL);
 	return ret;
 }
 
@@ -709,7 +710,7 @@ Formula* Formula_new_or(Formulalist* formulalist){
 	ret->type = FORMULA_OR;
 	ret->or = malloc(sizeof(Or));
 	ret->or->formulalist = formulalist;
-	ret->or->meta = Meta_new();
+	ret->or->meta = Meta_new(NULL, NULL);
 	return ret;
 }
 
@@ -719,7 +720,7 @@ Formula* Formula_new_external(Atom* atom){
 	ret->type = FORMULA_EXTERNAL;
 	ret->external = malloc(sizeof(External));
 	ret->external->atom = atom;
-	ret->external->meta = Meta_new();
+	ret->external->meta = Meta_new(NULL, NULL);
 	return ret;
 }
 
@@ -763,7 +764,7 @@ Formula* Formula_new_exists(Varlist* vars, Formula* formula){
 	ret->exists = malloc(sizeof(Exists));
 	ret->exists->vars = vars;
 	ret->exists->formula = formula;
-	ret->exists->meta = Meta_new();
+	ret->exists->meta = Meta_new(NULL, NULL);
 	return ret;
 }
 
@@ -828,7 +829,7 @@ Atom* Uniterm_to_Atom(Uniterm* old){
 	}
 	ret->op = Const_to_Term(old->op);
 	ret->args = old->args;
-	ret->meta = Meta_new();
+	ret->meta = Meta_new(NULL, NULL);
 	free(old);
 	return ret;
 }
@@ -841,7 +842,7 @@ Frame* Frame_new(Term* object, Slotlist* slots){
 	Frame* ret = malloc(sizeof(Frame));
 	ret->object = object;
 	ret->slots = slots;
-	ret->meta = Meta_new();
+	ret->meta = Meta_new(NULL, NULL);
 	return ret;
 }
 
@@ -854,7 +855,7 @@ Expr* Uniterm_to_Expr(Uniterm* old){
 	}
 	ret->op = Const_to_Term(old->op);
 	ret->args = old->args;
-	ret->meta = Meta_new();
+	ret->meta = Meta_new(NULL, NULL);
 	free(old);
 	return ret;
 }
@@ -956,6 +957,28 @@ void free_Var(Var* x){
 	free(x->name);
 	free_Meta(x->meta);
 	free(x);
+}
+void free_FrameList(FrameList* x){
+	FrameList* rest;
+	while(x != NULL){
+		rest = x->rest;
+		free_Frame(x->first);
+		free_Meta(x->meta);
+		free(x);
+		x = rest;
+	}
+}
+FrameList* FrameList_insert(FrameList* rest, Frame* first){
+	if (first == NULL){
+		free_FrameList(rest);
+		return NULL;
+	}
+	FrameList* ret = malloc(sizeof(FrameList));
+	if(ret == NULL) return NULL;
+	ret->first = first;
+	ret->rest = rest;
+	ret->meta = Meta_new(NULL, NULL);
+	return ret;
 }
 
 void free_Slotlist(Slotlist* x){
@@ -1144,36 +1167,121 @@ void Group_add_meta(Group* x, Meta* meta){
 	}
 }
 
+void Forall_add_meta(Forall* x, Meta* meta){
+	if (meta != NULL){
+		free_Meta(x->meta);
+		x->meta = meta;
+	}
+}
 
-Meta* Meta_new(){
+void Do_add_meta(Do* x, Meta* meta){
+	if (meta != NULL){
+		free_Meta(x->meta);
+		x->meta = meta;
+	}
+}
+void HornClause_add_meta(HornClause* x, Meta* meta){
+	if (meta != NULL){
+		free_Meta(x->meta);
+		x->meta = meta;
+	}
+}
+void Implies_add_meta(Implies* x, Meta* meta){
+	if (meta != NULL){
+		free_Meta(x->meta);
+		x->meta = meta;
+	}
+}
+
+void Clause_add_meta(Clause* x, Meta* meta){
+	switch(x->type){
+		case CLAUSE_GROUP:
+			Group_add_meta(x->group, meta);
+			break;
+		case CLAUSE_ATOM:
+			Atom_add_meta(x->atom, meta);
+			break;
+		case CLAUSE_FRAME:
+			Frame_add_meta(x->frame, meta);
+			break;
+		case CLAUSE_FORALL:
+			Forall_add_meta(x->forall, meta);
+			break;
+		case CLAUSE_DO:
+			Do_add_meta(x->do_, meta);
+			break;
+		case CLAUSE_HORN_CLAUSE:
+			HornClause_add_meta(x->horn_clause, meta);
+			break;
+		case CLAUSE_IMPLIES:
+			Implies_add_meta(x->implies, meta);
+			break;
+	}
+}
+
+
+Meta* Meta_new(char* id, Frame* frame){
 	Meta* ret = malloc(sizeof(Meta));
 	if (ret == NULL){
 		fprintf(stderr, "CRITICAL ERROR: malloc failed\n");
 		return NULL;
 	}
-	ret->id_type = BNODE;
-	ret->id = malloc(20);
-	sprintf(ret->id, "b%d", wanderid++);
+	ret->type = META_SINGLE;
+	ret->frame = frame;
+	ret->id = wanderid++;
+	ret->id_local = NULL;
+	if(id == NULL){
+		ret->id_iri = NULL;
+	} else {
+		ret->id_iri = id;
+	}
+	return ret;
+}
+Meta* Meta_new_list(char* id, FrameList* frames){
+	Meta* ret = Meta_new(id, NULL);
+	if(ret == NULL){
+		return NULL;
+	}
+	ret->type = META_MULTI;
+	ret->framelist = frames;
 	return ret;
 }
 
-Meta* Meta_new_iri(const char* iri, size_t len){
-	Meta* ret = malloc(sizeof(Meta));
-	if (ret == NULL){
-		fprintf(stderr, "CRITICAL ERROR: malloc failed\n");
-		return NULL;
+TERMTYPE Meta_get_id_type(Meta* x){
+	if(x == NULL) return BNODE;
+	if(x->id_iri != NULL){
+		return URI;
+	} else {
+		return BNODE;
 	}
-	ret->id_type = URI;
-	ret->id = malloc(len+1);
-	memcpy(ret->id, iri, len);
-	ret->id[len] = '\0';
-	return ret;
+
 }
+
+const char* Meta_get_id(Meta* x){
+	if(x == NULL) return NULL;
+	if(x->id_iri != NULL){
+		return x->id_iri;
+	} else if (x->id_local != NULL){
+		return x->id_local;
+	} else {
+		x->id_local = malloc(20);
+		sprintf(x->id_local, "b%ld", x->id);
+		return x->id_local;
+	}
+}
+
 
 void free_Meta(Meta* x){
 	if (x == NULL) return;
-	if(x->id != NULL){
-		free(x->id);
+	free(x->id_iri);
+	free(x->id_local);
+	switch(x->type){
+		case META_SINGLE:
+			free_Frame(x->frame);
+			break;
+		case META_MULTI:
+			free_FrameList(x->framelist);
+			break;
 	}
 	free(x);
 }
@@ -1183,7 +1291,7 @@ Const* Const_new_IRI(const char* value, size_t len){
 	ret->type = TERM_IRI;
 	ret->value = gen_string(value, len);
 	ret->suffix = NULL;
-	ret->meta = Meta_new();
+	ret->meta = Meta_new(NULL, NULL);
 	return ret;
 }
 
@@ -1198,7 +1306,7 @@ Const* Const_new_local(const char* value, size_t len){
 	ret->type = TERM_LOCAL;
 	ret->value = gen_string(value, len);
 	ret->suffix = NULL;
-	ret->meta = Meta_new();
+	ret->meta = Meta_new(NULL, NULL);
 	return ret;
 }
 
@@ -1212,11 +1320,17 @@ Const* Const_new_TypedLiteral(const char* prefix, size_t len_prefix, const char*
 	) {
 		ret->type = TERM_LOCAL;
 		ret->suffix = NULL;
+	}else if (
+			len_suffix == sizeof(RIF_iri)-1
+			&& 0 == memcmp(suffix, RIF_iri, len_suffix)
+	) {
+		ret->type = TERM_IRI;
+		ret->suffix = NULL;
 	} else {
 		ret->type = TERM_TYPEDLITERAL;
 		ret->suffix = gen_string(suffix, len_suffix);
 	}
-	ret->meta = Meta_new();
+	ret->meta = Meta_new(NULL, NULL);
 	return ret;
 }
 
@@ -1225,7 +1339,7 @@ Const* Const_new_LangLiteral(const char* prefix, size_t len_prefix, const char* 
 	ret->type = TERM_LANGLITERAL;
 	ret->value = gen_string(prefix, len_prefix);
 	ret->suffix = gen_string(suffix, len_suffix);
-	ret->meta = Meta_new();
+	ret->meta = Meta_new(NULL, NULL);
 	return ret;
 }
 
@@ -1252,7 +1366,7 @@ Slot* Slot_new(Term* key, Term* value){
 	}
 	ret->key = key;
 	ret->value = value;
-	ret->meta = Meta_new();
+	ret->meta = Meta_new(NULL, NULL);
 	return ret;
 }
 
@@ -1265,7 +1379,7 @@ Slotlist* Slotlist_insert(Slotlist* rest, Slot* slot){
 	}
 	ret->first = slot;
 	ret->rest = rest;
-	ret->meta = Meta_new();
+	ret->meta = Meta_new(NULL, NULL);
 	return ret;
 }
 
@@ -1278,7 +1392,7 @@ Import* Import_new(char* location, char* profile)
 	}
 	ret->location = location;
 	ret->profile = profile;
-	ret->meta = Meta_new();
+	ret->meta = Meta_new(NULL, NULL);
 	return ret;
 }
 
@@ -1296,7 +1410,7 @@ Importlist* Importlist_insert(Importlist* rest, Import* first){
 	}
 	new->rest = rest;
 	new->first = first;
-	new->meta = Meta_new();
+	new->meta = Meta_new(NULL, NULL);
 	return new;
 }
 
@@ -1532,7 +1646,7 @@ Term* Term_new_var(const char* name, size_t len){
 	ret->type = TERM_VARIABLE;
 	ret->value = gen_string(name, len);
 	ret->suffix = NULL;
-	ret->meta = Meta_new();
+	ret->meta = Meta_new(NULL, NULL);
 	return ret;
 }
 
@@ -1540,7 +1654,7 @@ Term* Term_new_list(Termlist* x){
 	Term* ret = malloc(sizeof(Term));
 	ret->type = TERM_LIST;
 	ret->list = x;
-	ret->meta = Meta_new();
+	ret->meta = Meta_new(NULL, NULL);
 	return ret;
 }
 
@@ -1548,13 +1662,13 @@ Term* Term_new_external(Expr* x){
 	Term* ret = malloc(sizeof(Term));
 	ret->type = TERM_EXTERNAL;
 	ret->expr = x;
-	ret->meta = Meta_new();
+	ret->meta = Meta_new(NULL, NULL);
 	return ret;
 }
 
 Var* Var_new(const char* name, size_t len){
 	Var* ret = malloc(sizeof(Var));
-	ret->meta = Meta_new();
+	ret->meta = Meta_new(NULL, NULL);
 	ret->name = gen_string(name, len);
 	return ret;
 }
@@ -1563,7 +1677,7 @@ Varlist* Varlist_insert(Varlist* rest, Var* first){
 	Varlist* ret = malloc(sizeof(Varlist));
 	ret->first = first;
 	ret->rest = rest;
-	ret->meta = Meta_new();
+	ret->meta = Meta_new(NULL, NULL);
 	return ret;
 }
 void free_Varlist(Varlist* x){
@@ -1593,10 +1707,8 @@ ToRDF_Id Meta_produce_id(Meta* meta){
 		.type=BNODE,
 		.value="unknown",
 	};
-	if (meta != NULL){
-		ret.type = meta->id_type;
-		ret.value = meta->id;
-	}
+	ret.type = Meta_get_id_type(meta);
+	ret.value = Meta_get_id(meta);
 	return ret;
 }
 

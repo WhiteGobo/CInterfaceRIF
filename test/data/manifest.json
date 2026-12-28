@@ -345,6 +345,18 @@
 			"@type": "PositiveEntailment",
 			"premise": "data80.rifps",
 			"conclusion": "data80.nq"
+		}, {
+			"name": "data91",
+			"desription": "Test EBusiness",
+			"@type": "PositiveEntailment",
+			"premise": "data91.rifps",
+			"conclusion": "data91.nq"
+		}, {
+			"name": "data92",
+			"desription": "Test id meta and base",
+			"@type": "PositiveEntailment",
+			"premise": "data92.rifps",
+			"conclusion": "data92.nq"
 		}
 	]
 }

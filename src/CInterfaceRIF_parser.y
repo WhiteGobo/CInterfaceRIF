@@ -24,12 +24,13 @@ void send_formulalist(Formulalist* formulalist);
 void send_document(Document* document);
 void register_prefix(const char* prefix_name, size_t prefix_len, const char* baseiri, size_t baseiri_len);
 Const* expand_curie(const char* prefix, size_t prefix_len, const char* suffix, size_t suffix_len);
+char* copy_string(const char* value, size_t len);
+char* expand_curie_string(const char* prefix, size_t prefix_len, const char* suffix, size_t suffix_len);
 static Const* typedliteral_with_curie_type(
 			const char* value, size_t value_len,
 			const char* prefix, size_t prefix_len,
 			const char* suffix, size_t suffix_len);
 
-Meta* generate_meta_from_curie(const char* prefix, size_t prefix_len, const char* suffix, size_t suffix_len);
 
 
 extern void tidy_up_lexer();
@@ -62,8 +63,10 @@ static char* expand_iri(const char* x, size_t l);
   Uniterm*	vuniterm;
   Atom*	vatom;
   Frame* vframe;
+  FrameList* vframelist;
   Member* vmember;
   Const*	vconst;
+  char*	vstring;
   Meta*	vmeta;
   Formula* vformula;
   Formulalist* vformulalist;
@@ -97,13 +100,14 @@ static char* expand_iri(const char* x, size_t l);
 %type	<vdocument_data>	document_data
 %type	<vgroup>	group group_undescribed
 %type	<vclauselist>	clauselist
-%type	<vclause>	clause actionblock
+%type	<vclause>	clause clause_undescribed actionblock
 %type	<vterm>	term term_undescribed gterm gterm_undescribed
 %type	<vtermlist>	termlist gtermlist
 %type	<vuniterm>	uniterm guniterm
 %type	<vformula>	undescribed_formula formula
 %type	<vformula>	atomic atomic_undescribed
 %type	<vconst>	const
+%type	<vstring>	metaid
 %type	<vmeta>	irimeta
 %type	<vformulalist>	formulalist atomiclist
 %type	<vslot>	slot
@@ -111,6 +115,7 @@ static char* expand_iri(const char* x, size_t l);
 %type	<vvarlist>	varlist
 %type	<vatom>	atom
 %type	<vframe>	frame
+%type	<vframelist>	framelist
 %type	<vmember>	member
 %type	<vaction>	action
 %type	<vactionlist>	actionlist
@@ -213,6 +218,15 @@ actionblock:
 	;
 
 clause:
+	clause_undescribed {
+		$$ = $1;
+	}
+	| irimeta clause_undescribed {
+		Clause_add_meta($2, $1);
+		$$ = $2;
+	};
+
+clause_undescribed:
 	group {$$ = Group_to_Clause($1);}
 	| FORALL_T varlist SUCHTHAT_T formula formulalist LPAREN clause RPAREN {
 		//$5 = Formulalist_insert($5, $4);
@@ -457,19 +471,45 @@ guniterm:
 		$$ = Uniterm_new($1, $3);
 	};
 
+metaid:
+	ANGLEBRACKIRI_T {$$ = copy_string($1.first, $1.len_first);}
+	| CURIE_T {
+		$$ = expand_curie_string($1.first, $1.len_first,
+					$1.second, $1.len_second);
+		if ($$ == NULL) yyerror(scanner, "Unknown prefix");
+	}
+	;
+
+framelist:
+	/* empty */
+	| frame framelist {$$=FrameList_insert($2, $1);}
+	;
+
 irimeta:
 	LPARENASTERIX RPARENASTERIX {$$=NULL;}
-	| LPARENASTERIX ANGLEBRACKIRI_T RPARENASTERIX {
-		$$ = Meta_new_iri($2.first, $2.len_first);
+	| LPARENASTERIX metaid RPARENASTERIX {
+		$$ = Meta_new($2, NULL);
 	}
-	| LPARENASTERIX CURIE_T RPARENASTERIX {
-		$$ = generate_meta_from_curie($2.first, $2.len_first, $2.second, $2.len_second);
+	| LPARENASTERIX frame RPARENASTERIX {
+		$$ = Meta_new(NULL, $2);
+	}
+	| LPARENASTERIX metaid frame RPARENASTERIX {
+		$$ = Meta_new($2, $3);
+	}
+	| LPARENASTERIX AND_T framelist RPARENASTERIX {
+		$$ = Meta_new_list(NULL, $3);
+	}
+	| LPARENASTERIX metaid AND_T framelist RPARENASTERIX {
+		$$ = Meta_new_list($2, $4);
 	}
 	;
 
 %%
 
 #include "to_rdf.h"
+#include "CInterfaceRIF.h"
+
+#define _RIF_ "http://www.w3.org/2007/rif#"
 
 static RIFPSParser* config;
 
@@ -516,7 +556,10 @@ int64_t parse_rifps(const char *input, TripleHandler hook, void* hook_data, RIFP
 	}
 	if(prefix_map == NULL){
 		prefix_map = PrefixMap_new();
+		PrefixMap_set_prefix_a(prefix_map, "rif", _RIF_);
+				//"rif", sizeof("rif"), _RIF_, sizeof(_RIF_));
 	}
+
 
 	yyset_in(myfile, scanner);
 	yyset_out(stderr, scanner);
@@ -592,6 +635,22 @@ static Const* typedliteral_with_curie_type(
 	return ret;
 }
 
+char* copy_string(const char* value, size_t len){
+	char* ret = malloc(len + 1);
+	if(ret != NULL){
+		memcpy(ret, value, len);
+		ret[len] = '\0';
+	}
+	return ret;
+}
+
+char* expand_curie_string(const char* prefix, size_t prefix_len, const char* suffix, size_t suffix_len)
+{
+	return PrefixMap_expand(prefix_map,
+					prefix, prefix_len,
+					suffix, suffix_len);
+}
+
 Const* expand_curie(const char* prefix, size_t prefix_len,
 			const char* suffix, size_t suffix_len)
 {
@@ -606,23 +665,12 @@ Const* expand_curie(const char* prefix, size_t prefix_len,
 	return ret;
 }
 
-Meta* generate_meta_from_curie(const char* prefix, size_t prefix_len, const char* suffix, size_t suffix_len)
-{
-	Meta* ret = NULL;
-	char* tmp = PrefixMap_expand(prefix_map,
-					prefix, prefix_len,
-					suffix, suffix_len);
-	if (tmp != NULL){
-		ret = Meta_new_iri(tmp, strlen(tmp));
-		free(tmp);
-	}
-	return ret;
-}
 
 RIFPSParser* RIFPSParser_new(){
 	RIFPSParser* ret = malloc(sizeof(RIFPSParser));
 	ret->baseiri = NULL;
 	ret->prefixes = PrefixMap_new();
+	PrefixMap_set_prefix_a(ret->prefixes, "rif", _RIF_);
 	return ret;
 }
 
@@ -637,6 +685,8 @@ RIFPSParser* RIFPSParser_set_prefix(RIFPSParser* x, const char* label, const cha
 	}
 	if (x->prefixes == NULL){
 		x->prefixes = PrefixMap_new();
+		PrefixMap_set_prefix(x->prefixes,
+				"rif", sizeof("rif"), _RIF_, sizeof(_RIF_));
 	}
 	err = PrefixMap_set_prefix_a(x->prefixes, label, iri);
 	return x;
