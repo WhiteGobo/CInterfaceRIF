@@ -1750,6 +1750,17 @@ ToRDF_Id Clauselist_get_id(Clauselist* list){
 	return Meta_produce_id(list->meta);
 }
 
+ToRDF_Id FrameList_get_id(FrameList* list){
+	ToRDF_Id ret_nil = {
+		.value = RDF_nil,
+		.type = URI,
+	};
+	if (list == NULL) {
+		return ret_nil;
+	}
+	return Meta_produce_id(list->meta);
+}
+
 ToRDF_Id Importlist_get_id(Importlist* list){
 	ToRDF_Id ret_nil = {
 		.value = RDF_nil,

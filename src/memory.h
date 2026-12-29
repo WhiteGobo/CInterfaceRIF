@@ -441,6 +441,7 @@ typedef struct s_DocumentData {
   Group* group;
 } DocumentData;
 
+ToRDF_Id Meta_produce_id(Meta*);
 
 Document* Document_new(Importlist*, Group*);
 void free_Document(Document*);
@@ -634,6 +635,7 @@ ToRDF_Id Term_get_id(Term*);
 ToRDF_Id Termlist_get_id(Termlist*);
 ToRDF_Id Varlist_get_id(Varlist*);
 ToRDF_Id Slotlist_get_id(Slotlist*);
+ToRDF_Id FrameList_get_id(FrameList*);
 ToRDF_Id Formula_get_id(Formula*);
 ToRDF_Id Atom_get_id(Atom*);
 ToRDF_Id Expr_get_id(Expr*);

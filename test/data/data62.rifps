@@ -1,0 +1,5 @@
+Document (
+  Prefix(ex <http://example.org/example#>)
+  Prefix(dc <http://purl.org/dc/terms/>)
+  (* _local[dc:name -> "group 1"] *) Group ()
+)

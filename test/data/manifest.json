@@ -308,6 +308,12 @@
 			"premise": "data61.rifps",
 			"conclusion": "data61.nq"
 		}, {
+			"name": "data62",
+			"desription": "Test meta single frame",
+			"@type": "PositiveEntailment",
+			"premise": "data62.rifps",
+			"conclusion": "data62.nq"
+		}, {
 			"name": "data70",
 			"desription": "Test simple Import",
 			"@type": "PositiveEntailment",
@@ -339,6 +345,12 @@
 			"desription": "Test rejection of syntax",
 			"@type": "NegativeSyntaxTest",
 			"premise": "data74.rifps"
+		}, {
+			"name": "data75",
+			"desription": "Test rif:iri",
+			"@type": "PositiveEntailment",
+			"premise": "data75.rifps",
+			"conclusion": "data75.nq"
 		}, {
 			"name": "data80",
 			"desription": "Test special characters in literals",

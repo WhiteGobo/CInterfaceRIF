@@ -1,0 +1,19 @@
+_:b8 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2007/rif#Document>.
+_:b8 <http://www.w3.org/2007/rif#payload> _:b6.
+_:b5 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2007/rif#Frame>.
+_:b5 <http://www.w3.org/2007/rif#object> _:b0.
+_:b0 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2007/rif#Const>.
+_:b0 <http://www.w3.org/2007/rif#constname> "local".
+_:b5 <http://www.w3.org/2007/rif#slots> _:b4.
+_:b4 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> _:b3.
+_:b3 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2007/rif#Slot>.
+_:b3 <http://www.w3.org/2007/rif#slotkey> _:b1.
+_:b1 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2007/rif#Const>.
+_:b1 <http://www.w3.org/2007/rif#constIRI> "http://purl.org/dc/terms/name"^^<http://www.w3.org/2001/XMLSchema#anyURI>.
+_:b3 <http://www.w3.org/2007/rif#slotvalue> _:b2.
+_:b2 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2007/rif#Const>.
+_:b2 <http://www.w3.org/2007/rif#value> "group 1"^^<http://www.w3.org/2001/XMLSchema#string>.
+_:b4 <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> <http://www.w3.org/1999/02/22-rdf-syntax-ns#nil>.
+_:b6 <http://www.w3.org/2007/rif#meta> _:b5.
+_:b6 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2007/rif#Group>.
+_:b6 <http://www.w3.org/2007/rif#sentences> <http://www.w3.org/1999/02/22-rdf-syntax-ns#nil>.

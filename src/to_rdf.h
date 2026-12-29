@@ -30,6 +30,7 @@ typedef int8_t TripleHandler(
 #endif //TRIPLEHANDLER_DEFINED
 
 
+void Meta_send(Meta*, TripleHandler*, void* context);
 void Document_send(Document*, TripleHandler*, void* context);
 void Group_send(Group*, TripleHandler*, void* context);
 void Clauselist_send(Clauselist*, TripleHandler* handler, void* context);
@@ -60,6 +61,7 @@ void Varassign_send(Varassign*, TripleHandler* handler, void* context);
 void Atom_send(Atom*, TripleHandler*, void* context);
 void Expr_send(Expr*, TripleHandler* handler, void* context);
 void Frame_send(Frame*, TripleHandler*, void* context);
+void FrameList_send(FrameList*, TripleHandler* handler, void* context);
 void Member_send(Member*, TripleHandler*, void* context);
 void Subclass_send(Subclass*, TripleHandler*, void* context);
 void Equal_send(Equal*, TripleHandler*, void* context);

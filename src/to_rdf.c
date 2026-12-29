@@ -67,13 +67,36 @@
 #define RIF_formulas _RIF_"formulas"
 #define RIF_content _RIF_"content"
 #define RIF_items _RIF_"items"
+#define RIF_meta _RIF_"meta"
 
 #define _XS_ "http://www.w3.org/2001/XMLSchema#"
 #define XS_anyURI _XS_"anyURI"
 
 
+void Meta_send(Meta* x, TripleHandler* handler, void* context){
+	if(x == NULL) return;
+	if(x->frame == NULL) return;
+	int8_t err;
+	ToRDF_Id self = Meta_produce_id(x);
+	ToRDF_Id other;
+	switch(x->type){
+		case META_SINGLE:
+			Frame_send(x->frame, handler, context);
+			other = Frame_get_id(x->frame);
+			break;
+		case META_MULTI:
+			FrameList_send(x->framelist, handler, context);
+			other = FrameList_get_id(x->framelist);
+			break;
+	}
+	err = handler(self.value, self.type, RIF_meta,
+			other.value, NULL, other.type,
+                	NULL, BNODE, context);
+}
+
 void Document_send(Document* document, TripleHandler* handler, void* context){
 	if(document == NULL) return;
+	Meta_send(document->meta, handler, context);
 	int8_t err;
 	ToRDF_Id self = Document_get_id(document);
 	err = handler(self.value, self.type, RDF_type,
@@ -97,6 +120,7 @@ void Document_send(Document* document, TripleHandler* handler, void* context){
 
 void Group_send(Group* group, TripleHandler* handler, void* context){
 	if(group == NULL) return;
+	Meta_send(group->meta, handler, context);
 	int8_t err;
 	ToRDF_Id self = Group_get_id(group);
 	ToRDF_Id sentences = Clauselist_get_id(group->clauselist);
@@ -111,6 +135,7 @@ void Group_send(Group* group, TripleHandler* handler, void* context){
 
 void Importlist_send(Importlist* list, TripleHandler* handler, void* context){
 	if(list == NULL) return;
+	Meta_send(list->meta, handler, context);
 	int8_t _err;
 	ToRDF_Id self = Importlist_get_id(list);
 	ToRDF_Id first = Import_get_id(list->first);
@@ -126,6 +151,7 @@ void Importlist_send(Importlist* list, TripleHandler* handler, void* context){
 }
 
 void Import_send(Import* x, TripleHandler* handler, void* context){
+	Meta_send(x->meta, handler, context);
 	int _err;
 	ToRDF_Id self = Import_get_id(x);
 	_err = handler(self.value, self.type, RDF_type,
@@ -143,6 +169,7 @@ void Import_send(Import* x, TripleHandler* handler, void* context){
 
 void Clauselist_send(Clauselist* list, TripleHandler* handler, void* context){
 	if(list == NULL) return;
+	Meta_send(list->meta, handler, context);
 	int8_t err;
 	ToRDF_Id self = Clauselist_get_id(list);
 	ToRDF_Id first = Clause_get_id(list->first);
@@ -205,6 +232,7 @@ void Formula_send(Formula* formula, TripleHandler* handler, void* context){
 
 void Formulalist_send(Formulalist* list, TripleHandler* handler, void* context){
 	if(list == NULL) return;
+	Meta_send(list->meta, handler, context);
 	int8_t err;
 	ToRDF_Id self = Formulalist_get_id(list);
 	ToRDF_Id first = Formula_get_id(list->first);
@@ -314,6 +342,7 @@ void Var_send(Var* var, TripleHandler* handler, void* context){
 }
 
 void Term_send(Term* term, TripleHandler* handler, void* context){
+	Meta_send(term->meta, handler, context);
 	switch (term->type){
 		case TERM_IRI:
 			return send_iri(term, handler, context);
@@ -338,6 +367,7 @@ void Term_send(Term* term, TripleHandler* handler, void* context){
 
 void Termlist_send(Termlist* list, TripleHandler* handler, void* context){
 	if(list == NULL) return;
+	Meta_send(list->meta, handler, context);
 	int8_t err;
 	ToRDF_Id self = Termlist_get_id(list);
 	ToRDF_Id first = Term_get_id(list->first);
@@ -354,6 +384,7 @@ void Termlist_send(Termlist* list, TripleHandler* handler, void* context){
 
 void Slot_send(Slot* slot, TripleHandler* handler, void* context){
 	int8_t err;
+	Meta_send(slot->meta, handler, context);
 	ToRDF_Id self = Slot_get_id(slot);
 	ToRDF_Id key = Term_get_id(slot->key);
 	ToRDF_Id value = Term_get_id(slot->value);
@@ -372,6 +403,7 @@ void Slot_send(Slot* slot, TripleHandler* handler, void* context){
 
 void Varlist_send(Varlist* list, TripleHandler* handler, void* context){
 	if(list == NULL) return;
+	Meta_send(list->meta, handler, context);
 	int8_t err;
 	ToRDF_Id self = Varlist_get_id(list);
 	ToRDF_Id first = Var_get_id(list->first);
@@ -388,6 +420,7 @@ void Varlist_send(Varlist* list, TripleHandler* handler, void* context){
 
 void Slotlist_send(Slotlist* list, TripleHandler* handler, void* context){
 	if(list == NULL) return;
+	Meta_send(list->meta, handler, context);
 	int8_t err;
 	ToRDF_Id self = Slotlist_get_id(list);
 	ToRDF_Id first = Slot_get_id(list->first);
@@ -402,7 +435,24 @@ void Slotlist_send(Slotlist* list, TripleHandler* handler, void* context){
 	Slotlist_send(list->rest, handler, context);
 }
 
+void FrameList_send(FrameList* list, TripleHandler* handler, void* context){
+	if(list == NULL) return;
+	int8_t err;
+	ToRDF_Id self = FrameList_get_id(list);
+	ToRDF_Id first = Frame_get_id(list->first);
+	ToRDF_Id rest = FrameList_get_id(list->rest);
+	err = handler(self.value, self.type, RDF_first,
+			first.value, NULL, first.type,
+                	NULL, BNODE, context);
+	Frame_send(list->first, handler, context);
+	err = handler(self.value, self.type, RDF_rest,
+			rest.value, NULL, rest.type,
+                	NULL, BNODE, context);
+	FrameList_send(list->rest, handler, context);
+}
+
 void Atom_send(Atom* atom, TripleHandler* handler, void* context){
+	Meta_send(atom->meta, handler, context);
 	int8_t err;
 	ToRDF_Id op, args;
 	ToRDF_Id self = Atom_get_id(atom);
@@ -424,6 +474,7 @@ void Atom_send(Atom* atom, TripleHandler* handler, void* context){
 }
 
 void Expr_send(Expr* expr, TripleHandler* handler, void* context){
+	Meta_send(expr->meta, handler, context);
 	int8_t err;
 	ToRDF_Id op, args;
 	ToRDF_Id self = Expr_get_id(expr);
@@ -445,6 +496,7 @@ void Expr_send(Expr* expr, TripleHandler* handler, void* context){
 }
 
 void Forall_send(Forall* forall, TripleHandler* handler, void* context){
+	Meta_send(forall->meta, handler, context);
 	int8_t err;
 	ToRDF_Id self = Forall_get_id(forall);
 	ToRDF_Id vars = Varlist_get_id(forall->varlist);
@@ -470,6 +522,7 @@ void Forall_send(Forall* forall, TripleHandler* handler, void* context){
 }
 
 void Do_send(Do* x, TripleHandler* handler, void* context){
+	Meta_send(x->meta, handler, context);
 	int8_t err;
 	ToRDF_Id varid;
 	ToRDF_Id self = Do_get_id(x);
@@ -490,6 +543,7 @@ void Do_send(Do* x, TripleHandler* handler, void* context){
 	}
 }
 void HornClause_send(HornClause* horn_clause, TripleHandler* handler, void* context){
+	Meta_send(horn_clause->meta, handler, context);
 	int8_t err;
 	ToRDF_Id self = HornClause_get_id(horn_clause);
 	ToRDF_Id trigger = Formula_get_id(horn_clause->condition);
@@ -507,6 +561,7 @@ void HornClause_send(HornClause* horn_clause, TripleHandler* handler, void* cont
 	Formula_send(horn_clause->action, handler, context);
 }
 void Implies_send(Implies* implies, TripleHandler* handler, void* context){
+	Meta_send(implies->meta, handler, context);
 	int8_t err;
 	ToRDF_Id self = Implies_get_id(implies);
 	ToRDF_Id trigger = Formula_get_id(implies->trigger);
@@ -525,6 +580,7 @@ void Implies_send(Implies* implies, TripleHandler* handler, void* context){
 }
 
 void Action_send(Action* x, TripleHandler* handler, void* context){
+	Meta_send(x->meta, handler, context);
 	switch(x->type){
 		case ACTION_ASSERT:
 			return Assert_send(x->assert, handler, context);
@@ -539,6 +595,7 @@ void Action_send(Action* x, TripleHandler* handler, void* context){
 
 void Actionlist_send(Actionlist* list, TripleHandler* handler, void* context){
 	if(list == NULL) return;
+	Meta_send(list->meta, handler, context);
 	int8_t err;
 	ToRDF_Id self = Actionlist_get_id(list);
 	ToRDF_Id first = Action_get_id(list->first);
@@ -820,12 +877,21 @@ void Equal_send(Equal* equal, TripleHandler* handler, void* context){
 	err = handler(self.value, self.type, RDF_type,
 			RIF_Equal, NULL, URI,
                 	NULL, BNODE, context);
+	if(err != 0){
+		return;
+	}
 	err = handler(self.value, self.type, RIF_left,
 			left.value, NULL, left.type,
                 	NULL, BNODE, context);
+	if(err != 0){
+		return;
+	}
 	Term_send(equal->left, handler, context);
 	err = handler(self.value, self.type, RIF_right,
 			right.value, NULL, right.type,
                 	NULL, BNODE, context);
+	if(err != 0){
+		return;
+	}
 	Term_send(equal->right, handler, context);
 }
