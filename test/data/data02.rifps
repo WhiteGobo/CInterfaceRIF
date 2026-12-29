@@ -1,1 +1,4 @@
-<http://example.org/example#o>[<http://example.org/example#a> -> 103]
+<http://example.org/example#o>[
+	<http://example.org/example#a> -> 103
+	<http://example.org/example#b> -> "asdf"
+]
