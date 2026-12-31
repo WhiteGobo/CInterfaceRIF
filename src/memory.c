@@ -36,6 +36,7 @@ void free_Document(Document* x){
 
 Group* Group_new(Clauselist* sentences){
 	Group* ret = malloc(sizeof(Group));
+	if(ret == NULL) return NULL;
 	ret->clauselist = sentences;
 	ret->meta = Meta_new(NULL, NULL);
 	return ret;
@@ -49,6 +50,7 @@ void free_Group(Group* x){
 
 Clause* Group_to_Clause(Group* group){
 	Clause* ret = malloc(sizeof(Clause));
+	if(ret == NULL) return NULL;
 	ret->type = CLAUSE_GROUP;
 	ret->group = group;
 	return ret;
@@ -57,6 +59,10 @@ Clause* Group_to_Clause(Group* group){
 
 Clause* Formula_to_Clause(Formula* formula){
 	Clause* ret = malloc(sizeof(Clause));
+	if(ret == NULL){
+		free_Formula(formula);
+		return NULL;
+	}
 	switch (formula->type){
 		case FORMULA_ATOM:
 			ret->type = CLAUSE_ATOM;
@@ -88,6 +94,10 @@ Clause* Formula_to_Clause(Formula* formula){
 Clause* Clause_from_atom(Atom* atom){
 	if(atom == NULL) return NULL;
 	Clause* ret = malloc(sizeof(Clause));
+	if(ret == NULL){
+		free_Atom(atom);
+		return NULL;
+	}
 	ret->type = CLAUSE_ATOM;
 	ret->atom = atom;
 	return ret;
@@ -96,6 +106,10 @@ Clause* Clause_from_atom(Atom* atom){
 Clause* Clause_from_frame(Frame* frame){
 	if(frame == NULL) return NULL;
 	Clause* ret = malloc(sizeof(Clause));
+	if(ret == NULL){
+		free_Frame(frame);
+		return NULL;
+	}
 	ret->type = CLAUSE_FRAME;
 	ret->frame = frame;
 	return ret;
@@ -104,8 +118,16 @@ Clause* Clause_from_frame(Frame* frame){
 Clause* Clause_new_frame(Term* object, Slotlist* slots){
 	if(object == NULL) return NULL;
 	Clause* ret = malloc(sizeof(Clause));
+	Frame* newframe = malloc(sizeof(Frame));
+	if(ret == NULL || newframe == NULL){
+		free(ret);
+		free(newframe);
+		free_Term(object);
+		free_Slotlist(slots);
+		return NULL;
+	}
 	ret->type = CLAUSE_FRAME;
-	ret->frame = malloc(sizeof(Frame));
+	ret->frame = newframe;
 	ret->frame->object = object;
 	ret->frame->slots = slots;
 	ret->frame->meta = Meta_new(NULL, NULL);
@@ -116,8 +138,17 @@ Clause* Clause_new_forall(Varlist* varlist, Formulalist* formulalist, Clause* cl
 {
 	if(clause == NULL) return NULL;
 	Clause* ret = malloc(sizeof(Clause));
+	Forall* newforall = malloc(sizeof(Forall));
+	if(ret == NULL || newforall == NULL){
+		free(ret);
+		free(newforall);
+		free_Varlist(varlist);
+		free_Formulalist(formulalist);
+		free_Clause(clause);
+		return NULL;
+	}
 	ret->type = CLAUSE_FORALL;
-	ret->forall = malloc(sizeof(Forall));
+	ret->forall = newforall;
 	ret->forall->varlist = varlist;
 	ret->forall->formulalist = formulalist;
 	ret->forall->clause = clause;
@@ -1766,6 +1797,7 @@ void free_Varlist(Varlist* x){
 static char* gen_string(const char* input, size_t length){
 	if(input == NULL) return NULL;
 	char* ret = malloc(length+1);
+	if(ret == NULL) return NULL;
 	memcpy(ret, input, length);
 	ret[length] = '\0';
 	return ret;
