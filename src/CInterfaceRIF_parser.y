@@ -20,8 +20,18 @@ typedef struct rifpsParser {
   PrefixMap* prefixes;
 } RIFPSParser;
 
-void send_formulalist(Formulalist* formulalist);
-void send_document(Document* document);
+typedef struct s_ParsingData {
+	//TODO use YYABORT instead of writing err here
+	int err;
+	Formulalist* baseformulas;
+	Document* basedocument;
+	const char* baseiri;
+	PrefixMap* prefixes;
+} ParsingData;
+
+
+void set_basedocument(yyscan_t scanner, Document* document);
+void set_baseformulas(yyscan_t scanner, Formulalist* formulas);
 void register_prefix(const char* prefix_name, size_t prefix_len, const char* baseiri, size_t baseiri_len);
 Const* expand_curie(const char* prefix, size_t prefix_len, const char* suffix, size_t suffix_len);
 char* copy_string(const char* value, size_t len);
@@ -33,10 +43,9 @@ static Const* typedliteral_with_curie_type(
 
 
 
-extern void tidy_up_lexer();
 int yyerror(yyscan_t scanner, const char *s);
 
-static char* expand_iri(const char* x, size_t l);
+static char* expand_iri(yyscan_t scanner, const char* x, size_t l);
 
 %}
 
@@ -44,12 +53,15 @@ static char* expand_iri(const char* x, size_t l);
 
 %define api.pure full
 
-/* additional parameter for yyparse */
+/* additional parameter for yyparse
+See also `https://westes.github.io/flex/manual/Extra-Data.html#Extra-Data`_
+*/
 %param {yyscan_t scanner}
 
 /* additional parameters given to yylex */
 %code requires {
     typedef void * yyscan_t;
+    typedef struct s_ParsingData ParsingData;
 }
 
 
@@ -129,8 +141,8 @@ static char* expand_iri(const char* x, size_t l);
 
 statements:
 	/* empty */
-	| document {send_document($1);}
-	| formulalist {send_formulalist($1);}
+	| document {set_basedocument(scanner, $1);}
+	| formulalist {set_baseformulas(scanner, $1);}
 	;
 
 document:
@@ -183,12 +195,12 @@ import:
 
 import_undescribed:
 	IMPORT_T LPAREN ANGLEBRACKIRI_T RPAREN {
-		$$=Import_new(expand_iri($3.first, $3.len_first), NULL);
+		$$=Import_new(expand_iri(scanner, $3.first, $3.len_first), NULL);
 	}
 	| IMPORT_T LPAREN ANGLEBRACKIRI_T ANGLEBRACKIRI_T RPAREN {
 		$$=Import_new(
-			expand_iri($3.first, $3.len_first),
-			expand_iri($4.first, $4.len_first));
+			expand_iri(scanner, $3.first, $3.len_first),
+			expand_iri(scanner, $4.first, $4.len_first));
 	};
 
 group_undescribed:
@@ -443,7 +455,7 @@ const:
 	| CURIE_T {
 		$$ = expand_curie($1.first, $1.len_first,
 					$1.second, $1.len_second);
-		if ($$ == NULL) yyerror(scanner, "Unknown prefix");
+		if ($$ == NULL){yyerror(scanner, "Unknown prefix");}
 	}
 	| LANGED_UNICODESTRING_T {$$ = Const_new_LangLiteral($1.first, $1.len_first, $1.second, $1.len_second);}
 	| IRIREF_TYPED_UNICODESTRING_T {$$ = Const_new_TypedLiteral($1.first, $1.len_first, $1.second, $1.len_second);}
@@ -451,7 +463,7 @@ const:
 		$$ = typedliteral_with_curie_type(
 			$1.first, $1.len_first,
 			$1.second, $1.len_second, $1.third, $1.len_third);
-		if ($$ == NULL) yyerror(scanner, "Unknown prefix");
+		if ($$ == NULL){yyerror(scanner, "Unknown prefix");}
 		//$$ = Const_new_TypedLiteral($1.first, $1.len_first, $1.second, $1.len_second);
 	}
 	| UNICODESTRING_T {
@@ -476,7 +488,7 @@ metaid:
 	| CURIE_T {
 		$$ = expand_curie_string($1.first, $1.len_first,
 					$1.second, $1.len_second);
-		if ($$ == NULL) yyerror(scanner, "Unknown prefix");
+		if ($$ == NULL){yyerror(scanner, "Unknown prefix");}
 	}
 	;
 
@@ -515,59 +527,79 @@ static RIFPSParser* config;
 
 static PrefixMap* prefix_map = NULL;
 
-static TripleHandler* my_triplehandler;
-static void* my_triplehandler_context;
-static char* baseiri;
-
 static char* cpy_string(const char* x);
 
-void send_document(Document* document){
-	Document_send(document, my_triplehandler, my_triplehandler_context);
-	free_Document(document);
+void set_basedocument(yyscan_t scanner, Document* document){
+	ParsingData* data = yyget_extra(scanner);
+	data->basedocument = document;
+}
+void set_baseformulas(yyscan_t scanner, Formulalist* formulas){
+	ParsingData* data = yyget_extra(scanner);
+	data->baseformulas = formulas;
 }
 
-void send_formulalist(Formulalist* formulalist){
-	for(Formulalist* x=formulalist; x!=NULL; x=x->rest){
-		Formula_send(x->first,
-			my_triplehandler, my_triplehandler_context);
+
+static ParsingData ParsingData_new(RIFPSParser* config){
+	ParsingData data = {
+		.err = 0,
+		.baseformulas = NULL,
+		.basedocument = NULL,
+		.baseiri = NULL,
+		.prefixes = NULL,
+	};
+
+	prefix_map = NULL;
+	if(config != NULL){
+		prefix_map = config->prefixes;
+		data.baseiri = config->baseiri;
 	}
-	free_Formulalist(formulalist);
+	if(prefix_map == NULL){
+		prefix_map = PrefixMap_new();
+		PrefixMap_set_prefix(prefix_map,
+				"rif", sizeof("rif")-1, _RIF_, sizeof(_RIF_)-1);
+	}
+	return data;
 }
 
 
 int64_t parse_rifps(const char *input, TripleHandler hook, void* hook_data, RIFPSParser* config)
 {
+	if (hook == NULL) return 1;
 	yyscan_t scanner;
 	int err;
 	FILE* myfile;
 
-	yylex_init ( &scanner );
-	prefix_map = NULL;
-	if (hook == NULL) return 1;
+	ParsingData data = ParsingData_new(config);
 	myfile = fmemopen((void*) input, strlen(input), "r");
-	if (myfile == NULL) return 1;
-	my_triplehandler = hook;
-	my_triplehandler_context = hook_data;
-	if(config != NULL){
-		baseiri = cpy_string(config->baseiri);
-		prefix_map = config->prefixes;
-	} else {
-		baseiri = NULL;
-	}
-	if(prefix_map == NULL){
-		prefix_map = PrefixMap_new();
-		PrefixMap_set_prefix_a(prefix_map, "rif", _RIF_);
-				//"rif", sizeof("rif"), _RIF_, sizeof(_RIF_));
+	if (myfile == NULL){
+		return 1;
 	}
 
-
+	yylex_init(&scanner);
+	yyset_extra(&data, scanner);
 	yyset_in(myfile, scanner);
 	yyset_out(stderr, scanner);
+
 	err = yyparse(scanner);
+
 	fclose(myfile);
-	my_triplehandler = NULL;
-	my_triplehandler_context = NULL;
-	free(baseiri);
+	if(err == 0){
+		err = data.err;
+	}
+	if (err == 0){
+		if (data.basedocument != NULL){
+			Document_send(data.basedocument, hook, hook_data);
+		} else {
+			for(Formulalist* x=data.baseformulas;
+						x!=NULL; x=x->rest)
+			{
+				Formula_send(x->first, hook, hook_data);
+			}
+		}
+	}
+	free_Document(data.basedocument);
+	free_Formulalist(data.baseformulas);
+
 	if(config != NULL){
 		prefix_map = config->prefixes;
 	} else {
@@ -576,7 +608,6 @@ int64_t parse_rifps(const char *input, TripleHandler hook, void* hook_data, RIFP
 	prefix_map = NULL;
 
 	yylex_destroy(scanner);
-	tidy_up_lexer();
 	return err;
 }
 
@@ -599,7 +630,9 @@ static bool check_for_scheme(const char* x, size_t l){
 	return false;
 }
 
-static char* expand_iri(const char* x, size_t l){
+static char* expand_iri(yyscan_t scanner, const char* x, size_t l){
+	ParsingData* data = yyget_extra(scanner);
+	const char* baseiri = data->baseiri;
 	char* ret;
 	int ll;
 	if(x == NULL) return NULL;
@@ -628,19 +661,21 @@ static Const* typedliteral_with_curie_type(
 	char* tmp = PrefixMap_expand(prefix_map,
 					prefix, prefix_len,
 					suffix, suffix_len);
-	if(tmp != NULL){
-		ret = Const_new_TypedLiteral(value, value_len, tmp, strlen(tmp));
-		free(tmp);
+	if(tmp == NULL){
+		return NULL;
 	}
+	ret = Const_new_TypedLiteral(value, value_len, tmp, strlen(tmp));
+	free(tmp);
 	return ret;
 }
 
 char* copy_string(const char* value, size_t len){
 	char* ret = malloc(len + 1);
-	if(ret != NULL){
-		memcpy(ret, value, len);
-		ret[len] = '\0';
+	if(ret == NULL){
+		return NULL;
 	}
+	memcpy(ret, value, len);
+	ret[len] = '\0';
 	return ret;
 }
 
@@ -658,10 +693,11 @@ Const* expand_curie(const char* prefix, size_t prefix_len,
 	char* tmp = PrefixMap_expand(prefix_map,
 					prefix, prefix_len,
 					suffix, suffix_len);
-	if (tmp != NULL){
-		ret = Const_new_IRI(tmp, strlen(tmp));
-		free(tmp);
+	if (tmp == NULL){
+		return NULL;
 	}
+	ret = Const_new_IRI(tmp, strlen(tmp));
+	free(tmp);
 	return ret;
 }
 
@@ -727,4 +763,17 @@ bool RIFPSParser_iterate_over_prefixes(RIFPSParser* x, bool (*iter_function)(con
 {
 	if(x == NULL) return true;
 	return PrefixMap_iterate(x->prefixes, iter_function, user);
+}
+
+
+int yyerror(yyscan_t scanner, const char *s)
+{
+	//TODO set YY_EXTRA_TYPE to ParsingData*
+	ParsingData* data = yyget_extra(scanner);
+	int lineno = yyget_lineno(scanner);
+	char *text = yyget_text(scanner);
+	data->err = 1;
+	fprintf(stderr, "ERROR at symbol %s on line %d with \"%s\"\n",
+			text, lineno, s);
+	return 1;
 }

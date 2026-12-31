@@ -86,6 +86,7 @@ Clause* Formula_to_Clause(Formula* formula){
 }
 
 Clause* Clause_from_atom(Atom* atom){
+	if(atom == NULL) return NULL;
 	Clause* ret = malloc(sizeof(Clause));
 	ret->type = CLAUSE_ATOM;
 	ret->atom = atom;
@@ -93,6 +94,7 @@ Clause* Clause_from_atom(Atom* atom){
 }
 
 Clause* Clause_from_frame(Frame* frame){
+	if(frame == NULL) return NULL;
 	Clause* ret = malloc(sizeof(Clause));
 	ret->type = CLAUSE_FRAME;
 	ret->frame = frame;
@@ -100,6 +102,7 @@ Clause* Clause_from_frame(Frame* frame){
 }
 
 Clause* Clause_new_frame(Term* object, Slotlist* slots){
+	if(object == NULL) return NULL;
 	Clause* ret = malloc(sizeof(Clause));
 	ret->type = CLAUSE_FRAME;
 	ret->frame = malloc(sizeof(Frame));
@@ -111,6 +114,7 @@ Clause* Clause_new_frame(Term* object, Slotlist* slots){
 
 Clause* Clause_new_forall(Varlist* varlist, Formulalist* formulalist, Clause* clause)
 {
+	if(clause == NULL) return NULL;
 	Clause* ret = malloc(sizeof(Clause));
 	ret->type = CLAUSE_FORALL;
 	ret->forall = malloc(sizeof(Forall));
@@ -132,6 +136,9 @@ Clause* Clause_new_do(Varassignlist* varassignlist, Actionlist* actionlist){
 }
 
 Clause* Clause_new_prd_implies(Formula* trigger, Clause* action){
+	if(trigger == NULL || action == NULL){
+		return NULL;
+	}
 	Clause* ret = malloc(sizeof(Clause));
 	ret->type = CLAUSE_IMPLIES;
 	ret->implies = malloc(sizeof(Implies));
@@ -142,6 +149,9 @@ Clause* Clause_new_prd_implies(Formula* trigger, Clause* action){
 }
 
 Clause* Clause_new_horn_implies(Formula* action, Formula* condition){
+	if(action == NULL || condition == NULL){
+		return NULL;
+	}
 	Clause* ret = malloc(sizeof(Clause));
 	ret->type = CLAUSE_HORN_CLAUSE;
 	ret->horn_clause = malloc(sizeof(HornClause));
@@ -239,6 +249,9 @@ void free_Clauselist(Clauselist* x){
 
 
 Varassign* Varassign_new_create(const char* name, size_t len_name){
+	if(name == NULL){
+		return NULL;
+	}
 	Varassign* ret = malloc(sizeof(Varassign));
 	ret->var = Var_new(name, len_name);
 	ret->type = VARASSIGN_CREATE;
@@ -249,6 +262,10 @@ Varassign* Varassign_new_create(const char* name, size_t len_name){
 }
 
 Varassign* Varassign_new_retrieve(const char* name, size_t len_name, Frame* frame){
+	if(name == NULL || frame == NULL){
+		free_Frame(frame);
+		return NULL;
+	}
 	Varassign* ret = malloc(sizeof(Varassign));
 	ret->type = VARASSIGN_RETRIEVE;
 	ret->var = Var_new(name, len_name);
@@ -305,7 +322,7 @@ Termlist* Termlist_new(){
 
 Termlist* Termlist_insert(Termlist* rest, Term* first){
 	if(first == NULL){
-		fprintf(stderr, "Termlist_insert called with NULL\n");
+		free_Termlist(rest);
 		return NULL;
 	}
 	Termlist* ret = malloc(sizeof(Termlist));
@@ -321,7 +338,7 @@ Termlist* Termlist_insert(Termlist* rest, Term* first){
 
 Uniterm* Uniterm_new(Const* op, Termlist* args){
 	if (op == NULL){
-		fprintf(stderr, "Uniterm_new called with NULL\n");
+		free_Termlist(args);
 		return NULL;
 	}
 	Uniterm* ret = malloc(sizeof(Uniterm));
@@ -361,6 +378,7 @@ void free_Actionlist(Actionlist* x){
 }
 
 Action* Action_new_assert_atom(Atom* atom){
+	if(atom == NULL) return NULL;
 	Action* ret = malloc(sizeof(Action));
 	ret->type = ACTION_ASSERT;
 	ret->assert = Assert_new_atom(atom);
@@ -369,6 +387,7 @@ Action* Action_new_assert_atom(Atom* atom){
 }
 
 Assert* Assert_new_atom(Atom* atom){
+	if(atom == NULL) return NULL;
 	Assert* ret = malloc(sizeof(Assert));
 	ret->type = ASSERT_ATOM;
 	ret->atom = atom;
@@ -377,6 +396,7 @@ Assert* Assert_new_atom(Atom* atom){
 }
 
 Action* Action_new_assert_frame(Frame* frame){
+	if(frame == NULL) return NULL;
 	Action* ret = malloc(sizeof(Action));
 	ret->type = ACTION_ASSERT;
 	ret->assert = Assert_new_frame(frame);
@@ -385,6 +405,7 @@ Action* Action_new_assert_frame(Frame* frame){
 }
 
 Assert* Assert_new_frame(Frame* frame){
+	if(frame == NULL) return NULL;
 	Assert* ret = malloc(sizeof(Assert));
 	ret->type = ASSERT_FRAME;
 	ret->frame = frame;
@@ -393,6 +414,7 @@ Assert* Assert_new_frame(Frame* frame){
 }
 
 Action* Action_new_assert_member(Member* member){
+	if(member == NULL) return NULL;
 	Action* ret = malloc(sizeof(Action));
 	ret->type = ACTION_ASSERT;
 	ret->assert = Assert_new_member(member);
@@ -401,6 +423,7 @@ Action* Action_new_assert_member(Member* member){
 }
 
 Assert* Assert_new_member(Member* member){
+	if(member == NULL) return NULL;
 	Assert* ret = malloc(sizeof(Assert));
 	ret->type = ASSERT_MEMBER;
 	ret->member = member;
@@ -426,6 +449,7 @@ void free_Assert(Assert* x){
 }
 
 Action* Action_new_retract_atom(Atom* atom){
+	if(atom == NULL) return NULL;
 	Action* ret = malloc(sizeof(Action));
 	ret->type = ACTION_RETRACT;
 	ret->retract = Retract_new_atom(atom);
@@ -434,6 +458,7 @@ Action* Action_new_retract_atom(Atom* atom){
 }
 
 Retract* Retract_new_atom(Atom* atom){
+	if(atom == NULL) return NULL;
 	Retract* ret = malloc(sizeof(Retract));
 	ret->type = RETRACT_ATOM;
 	ret->atom = atom;
@@ -442,6 +467,7 @@ Retract* Retract_new_atom(Atom* atom){
 }
 
 Action* Action_new_retract_frame(Frame* frame){
+	if(frame == NULL) return NULL;
 	Action* ret = malloc(sizeof(Action));
 	ret->type = ACTION_RETRACT;
 	ret->retract = Retract_new_frame(frame);
@@ -450,6 +476,7 @@ Action* Action_new_retract_frame(Frame* frame){
 }
 
 Retract* Retract_new_frame(Frame* frame){
+	if(frame == NULL) return NULL;
 	Retract* ret = malloc(sizeof(Retract));
 	ret->type = RETRACT_FRAME;
 	ret->frame = frame;
@@ -458,6 +485,7 @@ Retract* Retract_new_frame(Frame* frame){
 }
 
 Action* Action_new_retract_object(Term* object){
+	if(object == NULL) return NULL;
 	Action* ret = malloc(sizeof(Action));
 	ret->type = ACTION_RETRACT;
 	ret->retract = Retract_new_object(object);
@@ -465,6 +493,7 @@ Action* Action_new_retract_object(Term* object){
 	return ret;
 }
 Retract* Retract_new_object(Term* object){
+	if(object == NULL) return NULL;
 	Retract* ret = malloc(sizeof(Retract));
 	ret->type = RETRACT_OBJECT;
 	ret->object = object;
@@ -473,6 +502,11 @@ Retract* Retract_new_object(Term* object){
 }
 
 Action* Action_new_retract_object_property(Term* object, Term* property){
+	if(object == NULL || property == NULL){
+		free_Term(object);
+		free_Term(property);
+		return NULL;
+	}
 	Action* ret = malloc(sizeof(Action));
 	ret->type = ACTION_RETRACT;
 	ret->retract = Retract_new_object_property(object, property);
@@ -481,6 +515,11 @@ Action* Action_new_retract_object_property(Term* object, Term* property){
 }
 
 Retract* Retract_new_object_property(Term* object, Term* property){
+	if(object == NULL || property == NULL){
+		free_Term(object);
+		free_Term(property);
+		return NULL;
+	}
 	Retract* ret = malloc(sizeof(Retract));
 	ret->type = RETRACT_OBJECT_PROPERTY;
 	ret->object_property = Termdublette_new(object, property);
@@ -508,6 +547,11 @@ void free_Retract(Retract* x){
 }
 
 Termdublette* Termdublette_new(Term* object, Term* property){
+	if(object == NULL || property == NULL){
+		free_Term(object);
+		free_Term(property);
+		return NULL;
+	}
 	Termdublette* ret = malloc(sizeof(Termdublette));
 	ret->object = object;
 	ret->property = property;
@@ -525,6 +569,7 @@ void free_Termdublette(Termdublette* x){
 }
 
 Action* Action_new_modify_frame(Frame* frame){
+	if(frame == NULL) return NULL;
 	Action* ret = malloc(sizeof(Action));
 	ret->type = ACTION_MODIFY;
 	ret->modify = Modify_new_frame(frame);
@@ -534,6 +579,7 @@ Action* Action_new_modify_frame(Frame* frame){
 
 
 Modify* Modify_new_frame(Frame* frame){
+	if(frame == NULL) return NULL;
 	Modify* ret= malloc(sizeof(Modify));
 	ret->frame = frame;
 	ret->meta = Meta_new(NULL, NULL);
@@ -547,6 +593,7 @@ void free_Modify(Modify* x){
 }
 
 Action* Action_new_execute_atom(Atom* atom){
+	if(atom == NULL) return NULL;
 	Action* ret = malloc(sizeof(Action));
 	ret->type = ACTION_EXECUTE;
 	ret->execute = Execute_new(atom);
@@ -574,6 +621,7 @@ void free_Action(Action* x){
 }
 
 Execute* Execute_new(Atom* atom){
+	if(atom == NULL) return NULL;
 	Execute* ret = malloc(sizeof(Execute));
 	ret->atom = atom;
 	ret->meta = Meta_new(NULL, NULL);
@@ -593,7 +641,7 @@ Formulalist* Formulalist_new(){
 
 Formulalist* Formulalist_insert(Formulalist* rest, Formula* first){
 	if(first == NULL){
-		fprintf(stderr, "Formulalist_insert called with NULL\n");
+		free_Formulalist(rest);
 		return NULL;
 	}
 	Formulalist* ret = malloc(sizeof(Formulalist));
@@ -620,7 +668,8 @@ void free_Formulalist(Formulalist* x){
 
 Formula* Formula_new_frame(Term* object, Slotlist* slots){
 	if(object == NULL || slots == NULL){
-		//TODO free object and slots
+		free_Term(object);
+		free_Slotlist(slots);
 		return NULL;
 	}
 	Formula* ret = malloc(sizeof(Formula));
@@ -633,7 +682,8 @@ Formula* Formula_new_frame(Term* object, Slotlist* slots){
 }
 Formula* Formula_new_member(Term* instance, Term* class){
 	if(instance == NULL || class == NULL){
-		//TODO free instance and class
+		free_Term(instance);
+		free_Term(class);
 		return NULL;
 	}
 	Formula* ret = malloc(sizeof(Formula));
@@ -644,7 +694,8 @@ Formula* Formula_new_member(Term* instance, Term* class){
 
 Member* Member_new(Term* instance, Term* class){
 	if(instance == NULL || class == NULL){
-		//TODO free instance class
+		free_Term(instance);
+		free_Term(class);
 		return NULL;
 	}
 	Member* ret =  malloc(sizeof(Member));
@@ -658,8 +709,9 @@ Member* Member_new(Term* instance, Term* class){
 }
 
 Formula* Formula_new_subclass(Term* sub, Term* super){
-	if(sub== NULL || super == NULL){
-		//TODO free sub super
+	if(sub == NULL || super == NULL){
+		free_Term(sub);
+		free_Term(super);
 		return NULL;
 	}
 	Formula* ret = malloc(sizeof(Formula));
@@ -672,7 +724,8 @@ Formula* Formula_new_subclass(Term* sub, Term* super){
 }
 Formula* Formula_new_equal(Term* left, Term* right){
 	if(left == NULL || right == NULL){
-		//TODO free left right
+		free_Term(left);
+		free_Term(right);
 		return NULL;
 	}
 	Formula* ret = malloc(sizeof(Formula));
@@ -726,7 +779,6 @@ Formula* Formula_new_external(Atom* atom){
 
 Formula* Formula_from_atom(Atom* atom){
 	if(atom == NULL){
-		fprintf(stderr, "Formula_from_atom doesnt support NULL\n");
 		return NULL;
 	}
 	Formula* ret = malloc(sizeof(Formula));
@@ -741,7 +793,6 @@ Formula* Formula_from_atom(Atom* atom){
 
 Formula* Formula_from_frame(Frame* frame){
 	if(frame == NULL){
-		fprintf(stderr, "Formula_from_frame doesnt support NULL\n");
 		return NULL;
 	}
 	Formula* ret = malloc(sizeof(Formula));
@@ -757,6 +808,7 @@ Formula* Formula_from_frame(Frame* frame){
 Formula* Formula_new_exists(Varlist* vars, Formula* formula){
 	//TODO check vars?
 	if(formula == NULL){
+		free_Varlist(vars);
 		return NULL;
 	}
 	Formula* ret = malloc(sizeof(Formula));
@@ -806,8 +858,8 @@ void free_Formula(Formula* x){
 }
 
 Atom* Atom_new(Term* op, Termlist* args){
-	//check args?
 	if(op == NULL){
+		free_Termlist(args);
 		return NULL;
 	}
 	Atom* atom = malloc(sizeof(Atom));
@@ -835,8 +887,8 @@ Atom* Uniterm_to_Atom(Uniterm* old){
 }
 
 Frame* Frame_new(Term* object, Slotlist* slots){
-	//TODO check slots?
 	if(object == NULL){
+		free_Slotlist(slots);
 		return NULL;
 	}
 	Frame* ret = malloc(sizeof(Frame));
@@ -1287,6 +1339,9 @@ void free_Meta(Meta* x){
 }
 
 Const* Const_new_IRI(const char* value, size_t len){
+	if(value == NULL){
+		return NULL;
+	}
 	Const* ret = malloc(sizeof(Const));
 	ret->type = TERM_IRI;
 	ret->value = gen_string(value, len);
@@ -1302,6 +1357,9 @@ Const* Const_new_CURIE(const char* prefix, size_t len_prefix, const char* suffix
 }
 
 Const* Const_new_local(const char* value, size_t len){
+	if(value == NULL){
+		return NULL;
+	}
 	Const* ret = malloc(sizeof(Const));
 	ret->type = TERM_LOCAL;
 	ret->value = gen_string(value, len);
@@ -1334,7 +1392,11 @@ Const* Const_new_TypedLiteral(const char* prefix, size_t len_prefix, const char*
 	return ret;
 }
 
-Const* Const_new_LangLiteral(const char* prefix, size_t len_prefix, const char* suffix, size_t len_suffix){
+Const* Const_new_LangLiteral(const char* prefix, size_t len_prefix, const char* suffix, size_t len_suffix)
+{
+	if(prefix == NULL){
+		return NULL;
+	}
 	Const* ret = malloc(sizeof(Const));
 	ret->type = TERM_LANGLITERAL;
 	ret->value = gen_string(prefix, len_prefix);
@@ -1359,6 +1421,11 @@ Const* Const_new_Literal(const char* val, size_t len){
 
 
 Slot* Slot_new(Term* key, Term* value){
+	if(key == NULL || value == NULL){
+		free_Term(key);
+		free_Term(value);
+		return NULL;
+	}
 	Slot* ret = malloc(sizeof(Slot));
 	if (ret == NULL){
 		fprintf(stderr, "CRITICAL ERROR: malloc failed\n");
@@ -1642,6 +1709,7 @@ void fprintf_debug_formulalist(FILE* f, const Formulalist* list){
 
 
 Term* Term_new_var(const char* name, size_t len){
+	if(name == NULL) return NULL;
 	Term* ret = malloc(sizeof(Term));
 	ret->type = TERM_VARIABLE;
 	ret->value = gen_string(name, len);
@@ -1659,6 +1727,7 @@ Term* Term_new_list(Termlist* x){
 }
 
 Term* Term_new_external(Expr* x){
+	if(x == NULL) return NULL;
 	Term* ret = malloc(sizeof(Term));
 	ret->type = TERM_EXTERNAL;
 	ret->expr = x;
@@ -1667,6 +1736,7 @@ Term* Term_new_external(Expr* x){
 }
 
 Var* Var_new(const char* name, size_t len){
+	if(name == NULL) return NULL;
 	Var* ret = malloc(sizeof(Var));
 	ret->meta = Meta_new(NULL, NULL);
 	ret->name = gen_string(name, len);
@@ -1674,6 +1744,7 @@ Var* Var_new(const char* name, size_t len){
 }
 
 Varlist* Varlist_insert(Varlist* rest, Var* first){
+	if(first == NULL) return NULL;
 	Varlist* ret = malloc(sizeof(Varlist));
 	ret->first = first;
 	ret->rest = rest;

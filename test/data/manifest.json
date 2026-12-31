@@ -357,6 +357,66 @@
 			"@type": "PositiveEntailment",
 			"premise": "data80.rifps",
 			"conclusion": "data80.nq"
+		}, {
+			"name": "data81",
+			"desription": "Test rejection broken atom subject",
+			"@type": "NegativeSyntaxTest",
+			"premise": "data81.rifps"
+		}, {
+			"name": "data82",
+			"desription": "Test rejection broken atom arg",
+			"@type": "NegativeSyntaxTest",
+			"premise": "data82.rifps"
+		}, {
+			"name": "data83",
+			"desription": "Test rejection broken frame1",
+			"@type": "NegativeSyntaxTest",
+			"premise": "data83.rifps"
+		}, {
+			"name": "data84",
+			"desription": "Test rejection broken frame2",
+			"@type": "NegativeSyntaxTest",
+			"premise": "data84.rifps"
+		}, {
+			"name": "data85",
+			"desription": "Test rejection broken member",
+			"@type": "NegativeSyntaxTest",
+			"premise": "data85.rifps"
+		}, {
+			"name": "data86",
+			"desription": "Test rejection broken subclass",
+			"@type": "NegativeSyntaxTest",
+			"premise": "data86.rifps"
+		}, {
+			"name": "data87",
+			"desription": "Test rejection broken equal",
+			"@type": "NegativeSyntaxTest",
+			"premise": "data87.rifps"
+		}, {
+			"name": "data88",
+			"desription": "Test rejection broken External1",
+			"@type": "NegativeSyntaxTest",
+			"premise": "data88.rifps"
+		}, {
+			"name": "data89",
+			"desription": "Test rejection broken External2",
+			"@type": "NegativeSyntaxTest",
+			"premise": "data89.rifps"
+		}, {
+			"name": "data90",
+			"desription": "Test rejection broken Group",
+			"@type": "NegativeSyntaxTest",
+			"premise": "data90.rifps"
+		}, {
+			"name": "data91",
+			"desription": "Test rejection broken Implies1",
+			"@type": "NegativeSyntaxTest",
+			"premise": "data91.rifps"
+		}, {
+			"name": "data92",
+			"desription": "Test rejection broken Implies2",
+			"@type": "NegativeSyntaxTest",
+			"premise": "data92.rifps"
 		}
 	]
 }

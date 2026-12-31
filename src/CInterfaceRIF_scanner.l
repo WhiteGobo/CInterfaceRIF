@@ -10,6 +10,7 @@ int yyerror(yyscan_t scanner, const char *s);
 
 %}
 
+%option extra-type="struct s_ParsingData *"
 %option yylineno noyywrap
 
 /* reentrant
@@ -19,6 +20,10 @@ int yyerror(yyscan_t scanner, const char *s);
 	See for bison: `https://trofi.github.io/posts/256-porting-to-pure-bison-api.html`_
 */
 %option reentrant
+
+/*
+	See `https://westes.github.io/flex/manual/Extra-Data.html#Extra-Data`_
+*/
 
 /* bridging last yytype at base point */
 %option bison-bridge
@@ -262,20 +267,6 @@ cont [\x80-\xBF]
 
 %%
 
-void tidy_up_lexer(){
-	//See https://stackoverflow.com/questions/43671389/minimal-bison-flex-generated-code-has-memory-leak
-	//yy_delete_buffer(YY_CURRENT_BUFFER);
-	//yylex_destroy();
-}
-
-int yyerror(yyscan_t scanner, const char *s)
-{
-	int lineno = yyget_lineno(scanner);
-	char *text = yyget_text(scanner);
-	fprintf(stderr, "ERROR at symbol %s on line %d with \"%s\"\n",
-			text, lineno, s);
-	return 1;
-}
 
 char* gen_string(const char* input, size_t length){
 	//ReleaseList* tmp = malloc(sizeof(ReleaseList));
